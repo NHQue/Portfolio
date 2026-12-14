@@ -1,6 +1,6 @@
 import React from 'react'
 import { a } from '@react-spring/web'
-import Logo from '../Logo'
+import { HeaderMarks } from '../SiteHeader'
 
 export default function HomeOverlay() {
   // Just a Figma export, the fill is animated
@@ -18,28 +18,7 @@ export default function HomeOverlay() {
           fill="#E8B059"
         /> */}
 
-        <Logo />
-
-        <text
-          style={{ whiteSpace: 'pre' }}
-          fontFamily="Inter"
-          fontSize={6}
-          fontWeight="bold"
-          letterSpacing="-.02em"
-        >
-          <tspan x={328} y={46.182} children="08/03/26" />
-        </text>
-        <text
-          style={{ whiteSpace: 'pre' }}
-          fontFamily="Inter"
-          fontSize={6}
-          fontWeight="bold"
-          letterSpacing="-.02em"
-        >
-          <tspan x={392} y={46.182} children="AUF DER SUCHE " />
-          <tspan x={392} y={54.182} children="NACH ARCHITEKT-" />
-          <tspan x={392} y={62.182} children="ONISCHER RELEVANZ" />
-        </text>
+        <HeaderMarks />
         <text
           style={{ whiteSpace: 'pre' }}
           fontFamily="Inter"

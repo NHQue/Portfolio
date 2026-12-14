@@ -1,7 +1,7 @@
 import { a } from '@react-spring/web'
 import Logo from '../Logo'
 
-const jobs = [
+export const jobs = [
   {
     name: 'Werner Sobek',
     code: 'WS',
@@ -86,7 +86,7 @@ export default function WorkOverlay({
           </tspan>
         </text>
 
-        {/* Section title */}
+        {/* Section title + View All Projects inline */}
         <text
           fill="#E8B059"
           fontFamily="Inter"
@@ -98,6 +98,39 @@ export default function WorkOverlay({
             Work —
           </tspan>
         </text>
+
+        {/* View All Projects button — baseline-aligned with title */}
+        <g
+          className="btn-show-projects"
+          style={{ cursor: 'pointer', pointerEvents: 'all' }}
+          onClick={onShowProjects}
+        >
+          <rect
+            x={284}
+            y={224}
+            width={130}
+            height={24}
+            rx={12}
+            // fill="#E8B059"
+            // fillOpacity={0.1}
+            // make a black oputline
+            stroke="#202020"
+            strokeWidth={1}
+            // transparent fill to only show on hover
+            fill="transparent"
+          />
+          <text
+            fill="#202020"
+            fontFamily="Inter"
+            fontSize={9}
+            fontWeight="bold"
+            letterSpacing="0.1em"
+          >
+            <tspan x={298} y={240}>
+              VIEW ALL PROJECTS
+            </tspan>
+          </text>
+        </g>
 
         {/* Job rows */}
         {jobs.map((job, i) => {
@@ -157,36 +190,6 @@ export default function WorkOverlay({
             </g>
           )
         })}
-
-        {/* --- NEW: Show All Projects Button --- */}
-        <g
-          className="btn-show-projects"
-          style={{ cursor: 'pointer', pointerEvents: 'all' }}
-          onClick={onShowProjects}
-        >
-          {/* Button Background/Hit Area */}
-          <rect
-            x={40}
-            y={660}
-            width={130}
-            height={30}
-            fill="#E8B059"
-            fillOpacity={0.1}
-          />
-
-          {/* Button Text */}
-          <text
-            fill="#202020"
-            fontFamily="Inter"
-            fontSize={9}
-            fontWeight="bold"
-            letterSpacing="0.1em"
-          >
-            <tspan x={54} y={679}>
-              VIEW ALL PROJECTS
-            </tspan>
-          </text>
-        </g>
       </a.svg>
 
       <style jsx>{`

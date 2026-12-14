@@ -1,25 +1,35 @@
-import React from 'react'
+import { jobs } from './Overlays/WorkOverlay'
 
-const companyNames = {
-  WS: 'Werner Sobek',
-  BG: 'Bollinger+Grohmann',
-  TR: 'Tragraum Ingenieure',
-  SP: 'Spacio',
-}
+const companyNames = Object.fromEntries(jobs.map((j) => [j.code, j.name]))
 
-export default function ModelCard({ model, onClose }) {
-  if (!model) return null
+const pad = (n) => String(n).padStart(2, '0')
+
+const arrowStyle = (disabled) => ({
+  background: 'none',
+  border: 'none',
+  padding: '0 2px',
+  fontSize: '14px',
+  lineHeight: 1,
+  color: '#202020',
+  cursor: disabled ? 'default' : 'pointer',
+  opacity: disabled ? 0.15 : 0.6,
+})
+
+export default function ModelCard({ slide, onPrev, onNext }) {
+  if (!slide) return null
+  const { meta: model, index, total } = slide
+  const isFirst = index === 0
+  const isLast = index === total - 1
 
   return (
     <div
       style={{
-        position: 'fixed',
-        bottom: '48px',
-        right: '80px',
+        position: 'absolute', // ← not fixed
+        top: '24px', // ← on the OUTER div
+        right: '24px', // ← on the OUTER div
         zIndex: 20,
         fontFamily: 'Inter, sans-serif',
-        pointerEvents: 'auto', // ← changed from 'none' so X is clickable
-        animation: 'fadeIn 0.2s ease',
+        pointerEvents: 'auto',
       }}
     >
       <style>{`
@@ -29,7 +39,7 @@ export default function ModelCard({ model, onClose }) {
         }
       `}</style>
 
-      {/* Amber top rule + X button */}
+      {/* Amber top rule + counter + arrows */}
       <div
         style={{
           display: 'flex',
@@ -39,22 +49,36 @@ export default function ModelCard({ model, onClose }) {
         }}
       >
         <div style={{ flex: 1, height: '2px', background: '#E8B059' }} />
-        <button
-          onClick={onClose}
+        <span
           style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            padding: '0',
+            fontSize: '9px',
+            fontWeight: 700,
+            letterSpacing: '0.12em',
             color: '#202020',
-            opacity: 0.4,
-            fontSize: '14px',
-            lineHeight: 1,
-            fontWeight: 300,
+            opacity: 0.6,
+            fontVariantNumeric: 'tabular-nums',
           }}
         >
-          ✕
-        </button>
+          {pad(index + 1)} / {pad(total)}
+        </span>
+        <div style={{ display: 'flex', gap: '6px' }}>
+          <button
+            aria-label="Previous project"
+            onClick={onPrev}
+            disabled={isFirst}
+            style={arrowStyle(isFirst)}
+          >
+            ←
+          </button>
+          <button
+            aria-label="Next project"
+            onClick={onNext}
+            disabled={isLast}
+            style={arrowStyle(isLast)}
+          >
+            →
+          </button>
+        </div>
       </div>
 
       {/* Project name */}
@@ -71,14 +95,13 @@ export default function ModelCard({ model, onClose }) {
         {model.name}
       </div>
 
-      {/* Metadata rows */}
       {[
         {
           label: 'COMPANY',
           value: companyNames[model.company] || model.company,
         },
         { label: 'YEAR', value: model.year },
-        { label: 'MATERIAL', value: model.material },
+        { label: 'MATERIAL', value: model.structure },
         { label: 'TYPOLOGY', value: model.typology },
       ].map(({ label, value }) => (
         <div
@@ -115,7 +138,6 @@ export default function ModelCard({ model, onClose }) {
         </div>
       ))}
 
-      {/* Bottom rule */}
       <div
         style={{
           width: '100%',

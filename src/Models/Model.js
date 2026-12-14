@@ -1,33 +1,88 @@
 import React, { useMemo } from 'react'
 import * as THREE from 'three'
+import { Edges } from '@react-three/drei'
 import { a } from '@react-spring/three'
 
-export default function Model({ group, color, onPointerDown, onPointerUp }) {
-  const { concreteMeshes, steelMeshes, timberMeshes, allMeshes } =
-    useMemo(() => {
-      const concreteMeshes = []
-      const steelMeshes = []
-      const timberMeshes = []
-      const allMeshes = []
+const MODEL_SCALE = 0.3
 
-      group.traverse((child) => {
-        if (!child.isMesh) return
-        allMeshes.push(child)
+// Look of each material group: surface and edge lines
+const LOOKS = {
+  concrete: {
+    material: { color: '#adadac', roughness: 0.6, metalness: 0.05 },
+    edges: { color: '#4a4a48', opacity: 0.45 },
+  },
+  steel: {
+    material: { color: '#0609ca', roughness: 0.4, metalness: 0.8 },
+    edges: { color: '#02035a', opacity: 0.6 },
+  },
+  timber: {
+    material: { color: '#e9cc95', roughness: 0.7, metalness: 0.0 },
+    edges: { color: '#7a5a2a', opacity: 0.45 },
+  },
+}
 
-        // Walk up to find the highest parent still within the group
-        let top = child
-        while (top.parent && top.parent !== group) {
-          top = top.parent
-        }
-        const topName = top.name.toLowerCase()
+// Sort a GLB model's meshes by material, from the name of their top-level
+// parent inside the group (…concrete…, …steel…, …timber…).
+function collectMeshes(group) {
+  const concreteMeshes = []
+  const steelMeshes = []
+  const timberMeshes = []
+  const allMeshes = []
 
-        if (topName.includes('concrete')) concreteMeshes.push(child)
-        else if (topName.includes('steel')) steelMeshes.push(child)
-        else if (topName.includes('timber')) timberMeshes.push(child)
-      })
+  group.traverse((child) => {
+    if (!child.isMesh) return
+    allMeshes.push(child)
 
-      return { concreteMeshes, steelMeshes, timberMeshes, allMeshes }
-    }, [group])
+    // Walk up to find the highest parent still within the group
+    let top = child
+    while (top.parent && top.parent !== group) {
+      top = top.parent
+    }
+    const topName = top.name.toLowerCase()
+
+    if (topName.includes('concrete')) concreteMeshes.push(child)
+    else if (topName.includes('steel')) steelMeshes.push(child)
+    else if (topName.includes('timber')) timberMeshes.push(child)
+  })
+
+  return { concreteMeshes, steelMeshes, timberMeshes, allMeshes }
+}
+
+// Bounding box of what <Model> draws, in the coordinates of its parent.
+// Computed from the geometry with the same transform <Model> applies, so it
+// does not depend on the scene graph having been rendered yet.
+export function modelBounds(group) {
+  const { concreteMeshes, steelMeshes, timberMeshes } = collectMeshes(group)
+  const matrix = new THREE.Matrix4().compose(
+    new THREE.Vector3(group.position.x, group.position.y - 1, group.position.z),
+    new THREE.Quaternion().setFromEuler(group.rotation),
+    new THREE.Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE),
+  )
+  const box = new THREE.Box3()
+  for (const mesh of [...concreteMeshes, ...steelMeshes, ...timberMeshes]) {
+    // Always recompute: the box the GLTF loader stores on these
+    // Draco-compressed geometries does not match their actual vertices.
+    mesh.geometry.computeBoundingBox()
+    box.union(mesh.geometry.boundingBox.clone().applyMatrix4(matrix))
+  }
+  return box
+}
+
+export default function Model({ group, onPointerDown, onPointerUp }) {
+  const { concreteMeshes, steelMeshes, timberMeshes, allMeshes } = useMemo(
+    () => collectMeshes(group),
+    [group],
+  )
+
+  // Every drawn part with its material group
+  const pieces = useMemo(
+    () => [
+      ...concreteMeshes.map((mesh) => ({ mesh, kind: 'concrete' })),
+      ...steelMeshes.map((mesh) => ({ mesh, kind: 'steel' })),
+      ...timberMeshes.map((mesh) => ({ mesh, kind: 'timber' })),
+    ],
+    [concreteMeshes, steelMeshes, timberMeshes],
+  )
 
   const { bboxSize, bboxCenter } = useMemo(() => {
     const box = new THREE.Box3()
@@ -43,58 +98,22 @@ export default function Model({ group, color, onPointerDown, onPointerUp }) {
     <a.group
       position={[group.position.x, group.position.y - 1, group.position.z]}
       rotation={group.rotation}
-      scale={0.3}
+      scale={MODEL_SCALE}
     >
-      {concreteMeshes.map((mesh) => (
-        <mesh key={mesh.uuid} geometry={mesh.geometry} castShadow receiveShadow>
-          <a.meshStandardMaterial
-            color="#adadac"
-            roughness={0.6}
-            metalness={0.05}
-          />
-          {/* <meshPhysicalMaterial
-            color="#c8c4be"
-            roughness={0.85}
-            metalness={0.0}
-            clearcoat={0.1}
-            clearcoatRoughness={0.4}
-          /> */}
-        </mesh>
-      ))}
-
-      {steelMeshes.map((mesh) => (
-        <mesh key={mesh.uuid} geometry={mesh.geometry} castShadow receiveShadow>
-          <a.meshStandardMaterial
-            color="#0609ca"
-            roughness={0.4}
-            metalness={0.8}
-          />
-          {/* <meshPhysicalMaterial
-            color="#8a9bb0"
-            roughness={0.15}
-            metalness={0.95}
-            reflectivity={1}
-            envMapIntensity={1.5}
-          /> */}
-        </mesh>
-      ))}
-
-      {timberMeshes.map((mesh) => (
-        <mesh key={mesh.uuid} geometry={mesh.geometry} castShadow receiveShadow>
-          <a.meshStandardMaterial
-            color="#e9cc95"
-            roughness={0.7}
-            metalness={0.0}
-          />
-          {/* <meshPhysicalMaterial
-            color="#c4965a"
-            roughness={0.75}
-            metalness={0.0}
-            sheen={0.3}
-            sheenColor="#a0622a"
-          /> */}
-        </mesh>
-      ))}
+      {pieces.map((p) => {
+        const look = LOOKS[p.kind]
+        return (
+          <mesh
+            key={p.mesh.uuid}
+            geometry={p.mesh.geometry}
+            castShadow
+            receiveShadow
+          >
+            <meshStandardMaterial {...look.material} />
+            <Edges threshold={20} transparent {...look.edges} />
+          </mesh>
+        )
+      })}
 
       {/* Invisible bounding box — captures clicks */}
       <mesh
@@ -103,7 +122,7 @@ export default function Model({ group, color, onPointerDown, onPointerUp }) {
         onPointerUp={onPointerUp}
       >
         <boxGeometry args={[bboxSize.x, bboxSize.y, bboxSize.z]} />
-        <meshBasicMaterial color="#E8B059" wireframe />
+        <meshBasicMaterial transparent opacity={0} />
       </mesh>
     </a.group>
   )

@@ -1,330 +1,196 @@
 import React from 'react'
-import { a } from '@react-spring/web'
-import Logo from '../Logo'
+import SiteHeader from '../SiteHeader'
 
-const sections = [
+// ---- Content ----------------------------------------------------------------
+
+const experience = [
   {
-    id: 'education',
-    label: 'EDUCATION',
-    items: [
-      {
-        title: 'M.Sc. Structural Engineering',
-        sub: 'Bauhaus University Weimar — Avg. 1.5',
-        detail: 'Thesis: Data Based Decisions in Early Design Stages (1.0)',
-        year: '2022',
-      },
-      {
-        title: 'B.Eng. Structural Engineering',
-        sub: 'University of Applied Sciences Coburg — Avg. 1.3',
-        detail: 'Thesis: Topology Optimization in Construction Design (1.0)',
-        year: '2019',
-      },
+    period: '04 2024 – today',
+    title: 'Structural Engineer',
+    org: 'TRAGRAUM Ingenieure mbB, Nürnberg',
+    tasks: ['Structural analysis (LP1–LP4)'],
+  },
+  {
+    period: '01 2023 – 03 2024',
+    title: 'Structural Engineer and Developer',
+    org: 'Spacio AS, Oslo',
+    tasks: ['Developing Spacio, a web-based design and simulation platform'],
+  },
+  {
+    period: '06 2022 – 01 2023',
+    title: 'Structural Engineer',
+    org: 'Bollinger+Grohmann, Frankfurt am Main',
+    tasks: [
+      'Structural analysis (LP1–LP4) in the timber department',
+      'Member of the digitalization group',
     ],
   },
   {
-    id: 'experience',
-    label: 'EXPERIENCE',
-    items: [
-      {
-        title: 'Structural Engineer',
-        sub: 'TRAGRAUM Ingenieure mbB Nürnberg',
-        detail: 'Structural analysis LP1–LP4',
-        year: '2024 →',
-      },
-      {
-        title: 'Structural Engineer & Developer',
-        sub: 'Spacio AS Oslo',
-        detail: 'Developing a web-based design & simulation platform',
-        year: '2023–24',
-      },
-      {
-        title: 'Structural Engineer',
-        sub: 'Bollinger+Grohmann Frankfurt',
-        detail: 'Timber dept. · Digitalisation group',
-        year: '2022–23',
-      },
-    ],
+    period: '10 2021 – 05 2022',
+    title: "Master's Candidate",
+    org: 'Bollinger+Grohmann, Frankfurt am Main',
+    tasks: [],
   },
   {
-    id: 'publications',
-    label: 'PUBLICATIONS',
-    items: [
-      {
-        title: 'Haschke & Gengnagel (2023)',
-        sub: 'Implementierung von Ökobilanzen in frühen Entwurfsphasen',
-        detail: 'nbau. Nachhaltig Bauen, 01',
-        year: '2023',
-      },
-      {
-        title: 'Haschke, Hofbeck, Tascheva (2022)',
-        sub: 'Data Based Decisions in Early Design Stages',
-        detail: 'DMS 2022 · Springer, Cham',
-        year: '2022',
-      },
-    ],
+    period: '10 2019 – 03 2020',
+    title: 'Structural Engineer',
+    org: 'TRAGRAUM Ingenieure mbB, Nürnberg',
+    tasks: ['Structural analysis (LP1–LP4)'],
   },
   {
-    id: 'awards',
-    label: 'AWARDS',
-    items: [
-      { title: 'Auf IT gebaut Award', sub: 'Bayern', detail: '', year: '2023' },
-      {
-        title: 'Building Outside the Box',
-        sub: 'Bayerische Ingenieurkammer Bau',
-        detail: '',
-        year: '2022',
-      },
-      { title: 'Joachim Kurbasik Award', sub: '', detail: '', year: '2021' },
-      {
-        title: 'Golden Medal',
-        sub: 'Special achievements · UAS Coburg',
-        detail: '',
-        year: '2019',
-      },
-    ],
+    period: '03 2019 – 09 2019',
+    title: 'Engineering Working Student',
+    org: 'TRAGRAUM Ingenieure mbB, Bamberg',
+    tasks: ['Structural analysis (LP1–LP4)'],
+  },
+  {
+    period: '09 2017 – 02 2018',
+    title: 'Engineering Intern',
+    org: 'Werner Sobek AG, Stuttgart',
+    tasks: ['Structural analysis of single members', 'Drafting / 3D modelling'],
   },
 ]
 
-const interests = [
-  { id: 'art', label: 'Art', icon: '◈' },
-  { id: 'meditation', label: 'Meditation', icon: '◉' },
-  { id: 'skating', label: 'Skating', icon: '◎' },
+const education = [
+  {
+    period: '2022',
+    title: 'M.Sc. Structural Engineering',
+    org: 'Bauhaus University Weimar',
+    detail: 'Thesis: Data Based Decisions in Early Design Stages',
+  },
+  {
+    period: '2015 – 2019',
+    title: 'Bachelor Studies Architecture',
+    org: 'University of Applied Sciences Coburg',
+  },
 ]
 
-const GOLD = '#E8B059'
-const DARK = '#202020'
+const awards = [
+  { year: '2023', title: 'Auf IT gebaut Award' },
+  {
+    year: '2022',
+    title: 'Building Outside the Box Award',
+    org: 'Bayerische Ingenieurkammer Bau',
+  },
+  { year: '2021', title: 'Joachim Kurbasik Award' },
+  {
+    year: '2019',
+    title: 'Golden medal for special achievements',
+    org: 'University of Applied Sciences Coburg',
+  },
+  { year: '2018', title: 'Deutschland Stipendium' },
+]
 
-export default function AboutOverlay({
-  selectedSection,
-  onSectionClick,
-  onLogoClick,
-}) {
+const publications = [
+  {
+    year: '2023',
+    title: 'Implementierung von Ökobilanzen in frühen Entwurfsphasen',
+    org: 'Haschke & Gengnagel · nbau. Nachhaltig Bauen, 01',
+  },
+  {
+    year: '2022',
+    title: 'Data Based Decisions in Early Design Stages',
+    org: 'Haschke, Hofbeck, Tascheva · DMS 2022, Springer, Cham',
+  },
+]
+
+const interests = ['Art', 'Meditation', 'Skating']
+
+// ---- Layout -----------------------------------------------------------------
+
+function Entry({ period, title, org, detail, tasks }) {
   return (
-    <div className="overlay">
-      <a.svg viewBox="0 0 583 720" xmlns="http://www.w3.org/2000/svg">
-        {/* Logo marks */}
-        <Logo onClick={onLogoClick} />
+    <li className="ab-entry">
+      <span className="ab-period">{period}</span>
+      <div>
+        <p className="ab-entry-title">{title}</p>
+        {org && <p className="ab-org">{org}</p>}
+        {detail && <p className="ab-org">{detail}</p>}
+        {tasks?.length > 0 && (
+          <ul className="ab-tasks">
+            {tasks.map((t) => (
+              <li key={t}>→ {t}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </li>
+  )
+}
 
-        {/* ── Metadata ─────────────────────────────────── */}
-        <text
-          fill={DARK}
-          fontFamily="Inter"
-          fontSize={6}
-          fontWeight="bold"
-          letterSpacing="0.08em"
-        >
-          <tspan x={328} y={46}>
-            PROFILE
-          </tspan>
-        </text>
-        <text
-          fill={DARK}
-          fontFamily="Inter"
-          fontSize={6}
-          fontWeight="bold"
-          letterSpacing="0.08em"
-        >
-          <tspan x={392} y={46}>
-            STRUCTURAL
-          </tspan>
-          <tspan x={392} y={54}>
-            ENGINEER
-          </tspan>
-          <tspan x={392} y={62}>
-            & DEVELOPER
-          </tspan>
-        </text>
+function Section({ label, children }) {
+  return (
+    <section className="ab-section">
+      <span className="ps-chip">{label}</span>
+      {children}
+    </section>
+  )
+}
 
-        {/* ── Sub-heading ──────────────────────────────── */}
-        <text
-          fill={DARK}
-          fontFamily="Inter"
-          fontSize={9}
-          fontWeight={500}
-          letterSpacing="0.15em"
-        >
-          <tspan x={40} y={175}>
-            NIKLAS HASCHKE
-          </tspan>
-        </text>
+export default function AboutOverlay({ onLogoClick }) {
+  return (
+    <div className="overlay about-page">
+      <SiteHeader onLogoClick={onLogoClick} />
 
-        {/* ── Section title ────────────────────────────── */}
-        <text
-          fill={GOLD}
-          fontFamily="Inter"
-          fontSize={52}
-          fontWeight="bold"
-          letterSpacing="-0.02em"
-        >
-          <tspan x={40} y={248}>
-            About —
-          </tspan>
-        </text>
-
-        {/* ── Divider ──────────────────────────────────── */}
-        <line
-          x1={40}
-          y1={258}
-          x2={543}
-          y2={258}
-          stroke={DARK}
-          strokeWidth={0.5}
-          opacity={0.15}
+      <header className="ab-header">
+        <div>
+          <h1 className="ab-title">About</h1>
+          <p className="ps-lead">
+            Niklas Haschke. Structural engineer and developer.
+          </p>
+        </div>
+        <img
+          className="ab-portrait"
+          src="/pictures/HN_Niklas_Haschke_web.jpg"
+          alt="Portrait of Niklas Haschke"
+          width={472}
+          height={315}
         />
+      </header>
 
-        {/* ── Sections ─────────────────────────────────── */}
-        {sections.map((section, si) => {
-          const baseY = 275 + si * 110
-          const isSelected = selectedSection === section.id
-          const isOther = selectedSection && !isSelected
+      <div className="ab-grid">
+        <Section label="Experience">
+          <ul className="ab-list">
+            {experience.map((e) => (
+              <Entry key={e.period} {...e} />
+            ))}
+          </ul>
+        </Section>
 
-          return (
-            <g
-              key={section.id}
-              style={{ cursor: 'pointer', pointerEvents: 'all' }}
-              onClick={() => onSectionClick && onSectionClick(section.id)}
-            >
-              {/* Hit area */}
-              <rect
-                x={40}
-                y={baseY - 10}
-                width={503}
-                height={105}
-                fill="transparent"
-              />
+        <div className="ab-side">
+          <Section label="Education">
+            <ul className="ab-list">
+              {education.map((e) => (
+                <Entry key={e.title} {...e} />
+              ))}
+            </ul>
+          </Section>
 
-              {/* Section label */}
-              <text
-                fill={isSelected ? GOLD : DARK}
-                fontFamily="Inter"
-                fontSize={7}
-                fontWeight="bold"
-                letterSpacing="0.12em"
-                opacity={isOther ? 0.2 : 1}
-              >
-                <tspan x={40} y={baseY + 4}>
-                  {section.label}
-                </tspan>
-              </text>
+          <Section label="Awards">
+            <ul className="ab-list">
+              {awards.map((a) => (
+                <Entry key={a.title} period={a.year} {...a} />
+              ))}
+            </ul>
+          </Section>
 
-              {/* Bullet */}
-              <circle
-                cx={45}
-                cy={baseY + 14}
-                r={isSelected ? 3.5 : 1.8}
-                fill={isSelected ? GOLD : DARK}
-                opacity={isOther ? 0.2 : 1}
-              />
+          <Section label="Publications">
+            <ul className="ab-list">
+              {publications.map((p) => (
+                <Entry key={p.title} period={p.year} {...p} />
+              ))}
+            </ul>
+          </Section>
 
-              {/* Items — show top 2 always, all if selected */}
-              {section.items
-                .slice(0, isSelected ? section.items.length : 2)
-                .map((item, ii) => {
-                  const iy = baseY + 14 + ii * 22
-                  return (
-                    <g key={ii}>
-                      {/* Year badge */}
-                      <text
-                        fill={isSelected ? GOLD : DARK}
-                        fontFamily="Inter"
-                        fontSize={6.5}
-                        fontWeight="bold"
-                        opacity={isOther ? 0.15 : isSelected ? 0.9 : 0.45}
-                      >
-                        <tspan x={65} y={iy}>
-                          {item.year}
-                        </tspan>
-                      </text>
-
-                      {/* Title */}
-                      <text
-                        fill={isSelected ? GOLD : DARK}
-                        fontFamily="Inter"
-                        fontSize={9.5}
-                        fontWeight="bold"
-                        letterSpacing="-0.01em"
-                        opacity={isOther ? 0.2 : 1}
-                      >
-                        <tspan x={110} y={iy}>
-                          {item.title}
-                        </tspan>
-                      </text>
-
-                      {/* Sub */}
-                      {item.sub ? (
-                        <text
-                          fill={DARK}
-                          fontFamily="Inter"
-                          fontSize={7}
-                          fontWeight={500}
-                          opacity={isOther ? 0.1 : 0.55}
-                        >
-                          <tspan x={110} y={iy + 9}>
-                            {item.sub}
-                          </tspan>
-                        </text>
-                      ) : null}
-                    </g>
-                  )
-                })}
-
-              {/* Selection underline */}
-              {isSelected && (
-                <line
-                  x1={65}
-                  y1={baseY + 100}
-                  x2={350}
-                  y2={baseY + 100}
-                  stroke={GOLD}
-                  strokeWidth={1.5}
-                />
-              )}
-
-              {/* Section separator */}
-              <line
-                x1={40}
-                y1={baseY + 105}
-                x2={543}
-                y2={baseY + 105}
-                stroke={DARK}
-                strokeWidth={0.5}
-                opacity={isOther ? 0.05 : 0.1}
-              />
-            </g>
-          )
-        })}
-
-        {/* ── Interests Row ─────────────────────────────── */}
-        <text
-          fill={DARK}
-          fontFamily="Inter"
-          fontSize={7}
-          fontWeight="bold"
-          letterSpacing="0.12em"
-          opacity={0.5}
-        >
-          <tspan x={40} y={718}>
-            INTERESTS
-          </tspan>
-        </text>
-
-        {interests.map((interest, i) => (
-          <g key={interest.id}>
-            <text
-              fill={DARK}
-              fontFamily="Inter"
-              fontSize={8}
-              fontWeight={600}
-              letterSpacing="0.06em"
-              opacity={0.7}
-            >
-              <tspan x={110 + i * 140} y={718}>
-                {interest.icon} {interest.label.toUpperCase()}
-              </tspan>
-            </text>
-          </g>
-        ))}
-      </a.svg>
+          <Section label="Interests">
+            <ul className="ab-tasks">
+              {interests.map((i) => (
+                <li key={i}>→ {i}</li>
+              ))}
+            </ul>
+          </Section>
+        </div>
+      </div>
     </div>
   )
 }

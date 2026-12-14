@@ -161,7 +161,7 @@ const projects = {
     keywords: ['Programming', 'TypeScript', 'Generative Design'],
     role: 'Software Engineer - Developer',
     tasks: ['Programming'],
-    company: 'Spacio',
+    company: 'SP',
     typology: 'Software Development',
   },
   AlterHafen: {

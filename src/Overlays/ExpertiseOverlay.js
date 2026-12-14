@@ -1,176 +1,96 @@
-import React from 'react'
-import { a } from '@react-spring/web'
-import Logo from '../Logo'
+import React, { useEffect } from 'react'
+import SiteHeader from '../SiteHeader'
 
-const expertise = [
+export const expertise = [
   {
     id: 'structural',
     title: 'Structural Analysis',
-    subtitle: 'FEA, Load Calculation, Steel & Concrete',
+    tools: ['FEA', 'Load Calculation', 'Steel & Concrete'],
     details: 'Advanced simulation and safety verification.',
   },
   {
     id: 'parametric',
     title: 'Parametric Design',
-    subtitle: 'Grasshopper, Rhino, Geometry Optimization',
+    tools: ['Grasshopper', 'Rhino', 'Geometry Optimization'],
     details: 'Algorithmic approaches to complex forms.',
   },
   {
     id: 'data_visualization',
     title: 'Data Visualization',
-    subtitle: 'Grasshopper, Python, FE-Posprocessing',
+    tools: ['Grasshopper', 'Python', 'FE-Postprocessing'],
     details: 'Transforming complex data into interactive visualizations.',
   },
   {
     id: 'coding',
     title: 'Coding',
-    subtitle: 'React, Three.js, C#, Python',
+    tools: ['React', 'Three.js', 'C#', 'Python'],
     details: 'Building tools for AEC workflows.',
   },
 ]
 
-const startY = 310
-const rowHeight = 100 // Increased slightly for a more "expert" feel
+const pad = (n) => String(n).padStart(2, '0')
 
-export default function ExpertiseOverlay({
-  onExpertiseClick,
-  selectedExpertise,
-  onLogoClick,
-}) {
+// Text side of the Expertise page, laid out like a Work project slide.
+export default function ExpertiseOverlay({ index, onPrev, onNext, onLogoClick }) {
+  const item = expertise[index]
+  const total = expertise.length
+
+  // Same rule as the Work titles: the longest word always fits the column
+  const longestWord = Math.max(...item.title.split(/\s+/).map((w) => w.length))
+  const titleSize = `min(7vw, calc((50vw - 96px) / ${(longestWord * 0.58).toFixed(2)}))`
+
+  // Arrow keys step through the expertise, as on the Work page
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'ArrowRight') onNext()
+      if (e.key === 'ArrowLeft') onPrev()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onPrev, onNext])
+
   return (
-    <div className="overlay">
-      <a.svg viewBox="0 0 583 720" xmlns="http://www.w3.org/2000/svg">
-        <Logo onClick={onLogoClick} />
+    <div className="overlay project-slide">
+      <SiteHeader onLogoClick={onLogoClick} />
 
-        {/* Metadata */}
-        <text
-          fill="#202020"
-          fontFamily="Inter"
-          fontSize={6}
-          fontWeight="bold"
-          letterSpacing="0.08em"
-        >
-          <tspan x={328} y={46}>
-            SKILLSET
-          </tspan>
-        </text>
-        <text
-          fill="#202020"
-          fontFamily="Inter"
-          fontSize={6}
-          fontWeight="bold"
-          letterSpacing="0.08em"
-        >
-          <tspan x={392} y={46}>
-            COMPUTATIONAL
-          </tspan>
-          <tspan x={392} y={54}>
-            ENGINEERING
-          </tspan>
-          <tspan x={392} y={62}>
-            & DEVELOPMENT
-          </tspan>
-        </text>
+      <div className="ps-bar">
+        <span className="ps-link">Expertise</span>
+        <div className="ps-nav">
+          <span>
+            {pad(index + 1)} / {pad(total)}
+          </span>
+          <button aria-label="Previous" onClick={onPrev} disabled={index === 0}>
+            ←
+          </button>
+          <button
+            aria-label="Next"
+            onClick={onNext}
+            disabled={index === total - 1}
+          >
+            →
+          </button>
+        </div>
+      </div>
 
-        {/* Sub-heading */}
-        <text
-          fill="#202020"
-          fontFamily="Inter"
-          fontSize={9}
-          fontWeight={500}
-          letterSpacing="0.15em"
-        >
-          <tspan x={40} y={175}>
-            CORE COMPETENCIES
-          </tspan>
-        </text>
+      {/* Re-mounts on every step so the fade-in replays */}
+      <div className="ps-content" key={item.id}>
+        <h1 className="ps-title" style={{ fontSize: titleSize }} lang="en">
+          {item.title}
+        </h1>
 
-        {/* Section title */}
-        <text
-          fill="#E8B059"
-          fontFamily="Inter"
-          fontSize={52}
-          fontWeight="bold"
-          letterSpacing="-0.02em"
-        >
-          <tspan x={40} y={248}>
-            Expertise —
-          </tspan>
-        </text>
+        <p className="ps-lead">{item.details}</p>
 
-        {/* Expertise Rows */}
-        {expertise.map((item, i) => {
-          const y = startY + i * rowHeight
-          const isSelected = selectedExpertise === item.id
-          const isOther = selectedExpertise && !isSelected
-
-          return (
-            <g
-              key={item.id}
-              style={{ cursor: 'pointer', pointerEvents: 'all' }}
-              onClick={() => onExpertiseClick(item.id)}
-            >
-              {/* Invisible Hit Area */}
-              <rect
-                x={40}
-                y={y - 40}
-                width={500}
-                height={rowHeight}
-                fill="transparent"
-              />
-
-              {/* Active Bullet/Indicator */}
-              <circle
-                cx={45}
-                cy={y - 8}
-                r={isSelected ? 4 : 2}
-                fill={isSelected ? '#E8B059' : '#202020'}
-                opacity={isOther ? 0.2 : 1}
-              />
-
-              {/* Title */}
-              <text
-                fill={isSelected ? '#E8B059' : '#202020'}
-                fontFamily="Inter"
-                fontSize={32}
-                fontWeight="bold"
-                letterSpacing="-0.02em"
-                opacity={isOther ? 0.25 : 1}
-              >
-                <tspan x={65} y={y}>
-                  {item.title}
-                </tspan>
-              </text>
-
-              {/* Subtitle / Tech Stack */}
-              <text
-                fill="#202020"
-                fontFamily="Inter"
-                fontSize={9}
-                fontWeight={600}
-                letterSpacing="0.05em"
-                opacity={isOther ? 0.1 : 0.6}
-              >
-                <tspan x={65} y={y + 20}>
-                  {item.subtitle.toUpperCase()}
-                </tspan>
-              </text>
-
-              {/* Selection Line */}
-              {isSelected && (
-                <line
-                  x1={65}
-                  y1={y + 35}
-                  x2={300}
-                  y2={y + 35}
-                  stroke="#E8B059"
-                  strokeWidth={2}
-                />
-              )}
-            </g>
-          )
-        })}
-      </a.svg>
+        <div className="ps-lists">
+          <div>
+            <span className="ps-chip">Tools</span>
+            <ul>
+              {item.tools.map((t) => (
+                <li key={t}>→ {t}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

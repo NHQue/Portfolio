@@ -5,69 +5,77 @@ import { useSpring } from '@react-spring/core'
 import { a } from '@react-spring/web'
 
 import HomeOverlay from './Overlays/HomeOverlay'
-import WorkOverlay from './Overlays/WorkOverlay'
-import ExpertiseOverlay from './Overlays/ExpertiseOverlay'
+import ProjectSlide from './Overlays/ProjectSlide'
+import ExpertiseOverlay, { expertise } from './Overlays/ExpertiseOverlay'
 import ProjectOverlay from './Overlays/ProjectOverlay'
 import AboutOverlay from './Overlays/AboutOverlay'
 
 import HomeScene from './Scenes/HomeScene'
 import WorkScene from './Scenes/WorkScene'
-import ExpertiseScene from './Scenes/ExpertiseScene'
+import ExpertiseScene, { ExpertiseImage } from './Scenes/ExpertiseScene'
 
-import Sidebar from './Sidebar'
-import ModelCard from './ModelCard'
+import Footer from './Footer'
 
 export default function App() {
   const [activeSection, setActiveSection] = React.useState(null)
-  const [selectedJob, setSelectedJob] = React.useState(null)
   const [selectedProject, setSelectedProject] = React.useState(null)
-  const [selectedExpertise, setSelectedExpertise] = React.useState(null)
-  const [hoveredModel, setHoveredModel] = React.useState(null)
+  const [expertiseIndex, setExpertiseIndex] = React.useState(0)
+  // { meta, index, total } of the project centred in the Work carousel
+  const [activeSlide, setActiveSlide] = React.useState(null)
 
   const [{ background, fill }, set] = useSpring(
     { background: '#f0f0f0', fill: '#202020' },
     [],
   )
 
-  const handleJobClick = (jobCode) => {
-    setSelectedJob((prev) => (prev === jobCode ? null : jobCode))
-  }
-
   const handleProjectClick = (projectId) => {
-    console.log('Project clicked:', projectId)
     setSelectedProject((prev) => (prev === projectId ? null : projectId))
   }
 
-  const handleExpertiseClick = (expertiseId) => {
-    setSelectedExpertise((prev) => (prev === expertiseId ? null : expertiseId))
-  }
+  // Expertise steps through one item at a time, like the Work projects
+  const lastExpertise = expertise.length - 1
+  const prevExpertise = React.useCallback(
+    () => setExpertiseIndex((i) => Math.max(0, i - 1)),
+    [],
+  )
+  const nextExpertise = React.useCallback(
+    () => setExpertiseIndex((i) => Math.min(lastExpertise, i + 1)),
+    [lastExpertise],
+  )
+  // Clicking the laptop: next, and back to the first after the last
+  const nextExpertiseWrapping = React.useCallback(
+    () => setExpertiseIndex((i) => (i + 1) % expertise.length),
+    [],
+  )
 
-  const resetWorkScene = React.useRef(null)
+  // { prev, next } set by WorkScene, used by the panel's arrow buttons
+  const carouselNav = React.useRef(null)
+
+  // The About section has no 3D scene, only a lighter background
+  React.useEffect(() => {
+    if (activeSection === 'About') set({ background: '#e0e0e0' })
+  }, [activeSection, set])
 
   // Determine which 3D scene to render
   const renderScene = () => {
     if (activeSection === 'Work' || activeSection === 'Projects') {
       return (
         <WorkScene
-          setBg={set}
-          selectedJob={selectedJob}
-          onModelHover={setHoveredModel}
-          onResetRef={resetWorkScene}
+          onActiveChange={setActiveSlide}
+          navRef={carouselNav}
         />
       )
     } else if (activeSection === 'Expertise') {
       return (
         <ExpertiseScene
-          setBg={set}
-          selectedExpertise={selectedExpertise}
-          // key={selectedExpertise} // 👈 forces Laptop to remount when expertise changes
+          selectedExpertise={expertise[expertiseIndex].id}
+          onLaptopClick={nextExpertiseWrapping}
         />
       )
     } else if (activeSection === 'About') {
-      // Could have a dedicated AboutScene, but for now let's just reuse HomeScene with a different bg color
-      set({ background: '#e0e0e0' })
+      return null
     } else {
-      return <HomeScene setBg={set} />
+      return <HomeScene setBg={set} onEnter={() => setActiveSection('Work')} />
     }
   }
 
@@ -78,21 +86,38 @@ export default function App() {
     activeSection !== 'About'
 
   return (
-    <a.main style={{ background }}>
-      <Canvas shadows={false} className="canvas" dpr={[1, 2]}>
-        {renderScene()}
-        {showOrbitControls && (
-          <OrbitControls enableZoom={false} enablePan={false} />
+    <a.main
+      style={{ background }}
+      className={activeSection === 'About' ? 'is-about' : undefined}
+    >
+      <div className="canvas" style={{ position: 'relative' }}>
+        <Canvas
+          shadows={false}
+          dpr={[1, 2]}
+          style={{ position: 'absolute', inset: 0 }}
+        >
+          {renderScene()}
+          {showOrbitControls && (
+            <OrbitControls enableZoom={false} enablePan={false} />
+          )}
+        </Canvas>
+
+        {activeSection === 'Expertise' && (
+          <ExpertiseImage
+            selectedExpertise={expertise[expertiseIndex].id}
+            onClick={nextExpertiseWrapping}
+          />
         )}
-      </Canvas>
+      </div>
 
       {!activeSection && <HomeOverlay />}
 
       {activeSection === 'Work' && (
-        <WorkOverlay
-          onJobClick={handleJobClick}
-          selectedJob={selectedJob}
-          onShowProjects={() => setActiveSection('Projects')}
+        <ProjectSlide
+          slide={activeSlide}
+          onPrev={() => carouselNav.current?.prev()}
+          onNext={() => carouselNav.current?.next()}
+          onShowAll={() => setActiveSection('Projects')}
           onLogoClick={() => setActiveSection(null)}
         />
       )}
@@ -107,28 +132,22 @@ export default function App() {
 
       {activeSection === 'Expertise' && (
         <ExpertiseOverlay
-          onExpertiseClick={handleExpertiseClick}
-          selectedExpertise={selectedExpertise}
+          index={expertiseIndex}
+          onPrev={prevExpertise}
+          onNext={nextExpertise}
           onLogoClick={() => setActiveSection(null)}
         />
       )}
 
       {activeSection === 'About' && (
-        <AboutOverlay
-          // onExpertiseClick={handleExpertiseClick}
-          // selectedExpertise={selectedExpertise}
-          onLogoClick={() => setActiveSection(null)}
-        />
+        <AboutOverlay onLogoClick={() => setActiveSection(null)} />
       )}
 
-      <ModelCard
-        model={hoveredModel}
-        onClose={() => {
-          setHoveredModel(null)
-          if (resetWorkScene.current) resetWorkScene.current()
-        }}
+      <Footer
+        onNavigate={setActiveSection}
+        activeSection={activeSection}
+        fill={fill}
       />
-      <Sidebar onNavigate={setActiveSection} activeSection={activeSection} />
     </a.main>
   )
 }

@@ -16,7 +16,13 @@ import Sculpture from '../Models/Sculpture'
 // but it can also handle 3rd–party objs, just wrap them in "a".
 const AnimatedMaterial = a(MeshDistortMaterial)
 
-export default function Scene({ setBg }) {
+const GOLD_CURSOR = `url('data:image/svg+xml;base64,${btoa(
+  '<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="10" fill="#E8B059"/></svg>',
+)}'), auto`
+
+export default function Scene({ setBg, onEnter }) {
+  // Where the pointer went down, to tell a click from an orbit drag
+  const downAt = useRef(null)
   const sphere = useRef()
   const light = useRef()
   const [mode, setMode] = useState(false)
@@ -28,13 +34,13 @@ export default function Scene({ setBg }) {
 
   const prevCamPos = useRef(new THREE.Vector3())
 
-  // Change cursor on hovered state
+  // Change cursor on hovered state; restore the gold cursor on unmount so it
+  // never stays hidden after leaving the scene
   useEffect(() => {
-    document.body.style.cursor = hovered
-      ? 'none'
-      : `url('data:image/svg+xml;base64,${btoa(
-          '<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="10" fill="#E8B059"/></svg>',
-        )}'), auto`
+    document.body.style.cursor = hovered ? 'none' : GOLD_CURSOR
+    return () => {
+      document.body.style.cursor = GOLD_CURSOR
+    }
   }, [hovered])
 
   // Make the bubble float and follow the mouse
@@ -103,15 +109,18 @@ export default function Scene({ setBg }) {
           color={color}
           onPointerOver={() => setHovered(true)}
           onPointerOut={() => setHovered(false)}
-          onPointerDown={() => setDown(true)}
-          // onPointerUp={() => {
-          //   setDown(false)
-          //   setMode(!mode)
-          //   setBg({
-          //     background: !mode ? '#202020' : '#f0f0f0',
-          //     fill: !mode ? '#f0f0f0' : '#202020',
-          //   })
-          // }}
+          onPointerDown={(e) => {
+            setDown(true)
+            downAt.current = { x: e.clientX, y: e.clientY }
+          }}
+          onPointerUp={(e) => {
+            setDown(false)
+            const start = downAt.current
+            downAt.current = null
+            if (!start || !onEnter) return
+            const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y)
+            if (moved < 5) onEnter()
+          }}
         />
         <Environment preset="warehouse" />
         <ContactShadows
