@@ -309,18 +309,6 @@ const projects = {
     company: 'TR',
     typology: 'Infrastructuree',
   },
-  ProArbeitDietzenbach: {
-    name: 'ProArbeit Dietzenbach',
-    location: 'Dietzenbach',
-    year: 2026,
-    architect: 'CARSTEN ROTH ARCHITEKT, Hamburg',
-    structure: 'Timber - Hybrid',
-    keywords: ['Competition'],
-    role: 'Project Engineer',
-    tasks: ['Structural analysis (LP1)'],
-    company: 'TR',
-    typology: 'Office',
-  },
   Supersonic: {
     name: 'Supersonic',
     location: 'Roth',
@@ -333,7 +321,20 @@ const projects = {
     company: 'TR',
     typology: 'Art Installation',
   },
-  RoedlCampus: {
+  ProArbeitDietzenbach: {
+    name: 'ProArbeit Dietzenbach',
+    location: 'Dietzenbach',
+    year: 2026,
+    architect: 'CARSTEN ROTH ARCHITEKT, Hamburg',
+    structure: 'Timber - Hybrid',
+    keywords: ['Competition'],
+    role: 'Project Engineer',
+    tasks: ['Structural analysis (LP1)'],
+    company: 'TR',
+    typology: 'Office',
+  },
+  // Ids must match the model names in Models.glb
+  RödlCampus: {
     name: 'Rödl Campus',
     location: 'Nürnberg',
     year: 2026,
@@ -344,7 +345,7 @@ const projects = {
     tasks: ['Parametric FE-Model', 'Structural vibration analysis'],
     company: 'TR',
   },
-  SummerSchoolTHNFrame: {
+  'SummerSchool_THN-Frame': {
     name: 'Summer School THN - Frame',
     location: 'Bad Windsheim',
     year: 2026,

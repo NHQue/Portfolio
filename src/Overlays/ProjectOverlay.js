@@ -12,9 +12,11 @@ export default function ProjectOverlay({
   onClose,
   onLogoClick,
 }) {
+  // In reverse of the order they are written in Projects.js: the last entry
+  // there comes first here
   const projectsList = Object.entries(projects)
     .map(([id, data]) => ({ id, ...data }))
-    .sort((a, b) => b.year - a.year)
+    .reverse()
 
   return (
     <div className="overlay about-page all-projects">
@@ -51,7 +53,9 @@ export default function ProjectOverlay({
                 <span className="ap-main">
                   <span className="ab-entry-title">{p.name}</span>
                   <span className="ab-org">
-                    {[p.location, p.architect || p.artist].filter(Boolean).join(' · ')}
+                    {[p.location, p.architect || p.artist]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                 </span>
 

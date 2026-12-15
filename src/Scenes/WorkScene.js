@@ -8,16 +8,53 @@ import React, {
 } from 'react'
 import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
-import {
-  PerspectiveCamera,
-  Environment,
-  ContactShadows,
-  useGLTF,
-} from '@react-three/drei'
+import { PerspectiveCamera, Environment, useGLTF } from '@react-three/drei'
+import ContactShadow from './ContactShadow'
 import { useSpring, a } from '@react-spring/three'
 import Model, { modelBounds } from '../Models/Model'
 
 import { projects } from '../Projects'
+
+// ---- Order of the models in the carousel ------------------------------------
+// Names of the models in Models.glb (the same as their ids in Projects.js),
+// first shown first. Models missing from this list come after these, in
+// their order in the file.
+const MODEL_ORDER = [
+  'AlterHafen',
+  'SummerSchool_THN-Frame',
+  'ZenbuKokoMeditationPlatform',
+  'SVEFFSSchwandorf',
+  'Supersonic',
+  'OfficeBuilding',
+  'Loewensaal',
+  'KuwaitInternationalAirport',
+  'ProArbeitDietzenbach',
+  'Hellerhoefe',
+  'InstituteForApiculture',
+  'KITAMattenberg',
+  'OneRoofGeneva',
+  'BridgesLandesgartenschau',
+  'SportCenter',
+  'FacadeHeatReservoir',
+  'RödlCampus',
+  'BusbetriebshofMoosach',
+]
+
+// The models in MODEL_ORDER's order, then any others
+function orderModels(children) {
+  const byName = new Map(children.map((c) => [c.name, c]))
+  const ordered = []
+  for (const name of MODEL_ORDER) {
+    const model = byName.get(name)
+    if (model) {
+      ordered.push(model)
+      byName.delete(name)
+    } else {
+      console.warn(`MODEL_ORDER: no model named "${name}" in Models.glb`)
+    }
+  }
+  return [...ordered, ...byName.values()]
+}
 
 // ---- Tweakables -----------------------------------------------------------
 const SPACING = 0.75 // distance between models: one model per view
@@ -27,9 +64,13 @@ const SIDE_SCALE = 0.55 // neighbours shrink while they slide out
 // Ground shadow, in two layers: a tight dark one where the model touches the
 // ground, and a wide soft one for the whole model. Sizes are multiples of the
 // model's footprint diagonal, so the shadow fits however the model is turned.
-const CONTACT_SHADOW = { size: 1.2, opacity: 0.55, blur: 0.8, reach: 0.15 }
-const SOFT_SHADOW = { size: 1.8, opacity: 0.3, blur: 2.5, reach: 1.2 } // reach: share of model height
-const SPIN_SPEED =0.25 // rad/s, slow turn of the active model when idle
+const CONTACT_SHADOW = { size: 1.2, opacity: 0.85, blur: 0.6, reach: 0.2 }
+const SOFT_SHADOW = { size: 1.8, opacity: 0.6, blur: 2, reach: 1.2 } // reach: share of model height
+// Shading on the models: sunlight (casts shadows) against the even light from
+// the surroundings (casts none). Less surroundings = darker shadows.
+const KEY_LIGHT_INTENSITY = 2
+const ENV_INTENSITY = 0.35
+const SPIN_SPEED = 0.25 // rad/s, slow turn of the active model when idle
 const DRAG_YAW = 0.01 // rad per px of horizontal drag
 const DRAG_TILT = 0.005 // rad per px of vertical drag
 const MAX_TILT = 0.6 // rad, how far the model can be tipped towards/away
@@ -52,7 +93,8 @@ const CAM_DIST = Math.hypot(
 // The canvas is often tall and narrow (it shares the screen with the text),
 // so the smaller of visible width and height decides.
 function fitSpan(aspect) {
-  const visibleHeight = 2 * CAM_DIST * Math.tan(THREE.MathUtils.degToRad(CAM_FOV / 2))
+  const visibleHeight =
+    2 * CAM_DIST * Math.tan(THREE.MathUtils.degToRad(CAM_FOV / 2))
   const visibleWidth = visibleHeight * aspect
   // On tall screens (phones) the width decides, and the 3D diagonal is a
   // cautious measure: let the model use more of it there
@@ -66,7 +108,8 @@ function fitSpan(aspect) {
 // model stays inside the view however it is turned.
 function computeFit(child, span) {
   const box = modelBounds(child)
-  if (box.isEmpty()) return { offset: [0, 0, 0], scale: 1, halfHeight: 0, footprint: 0 }
+  if (box.isEmpty())
+    return { offset: [0, 0, 0], scale: 1, halfHeight: 0, footprint: 0 }
   const size = box.getSize(new THREE.Vector3())
   const center = box.getCenter(new THREE.Vector3())
   const scale = span / Math.max(size.length(), 1e-6)
@@ -123,7 +166,6 @@ function Slide({ child, fit, x, isActive, input, onClick }) {
 // the shadows move across the model. Its shadow area covers one model.
 const KEY_LIGHT_DIR = new THREE.Vector3(0.6, 1, 0.45).normalize()
 const KEY_LIGHT_DIST = 2
-const KEY_LIGHT_INTENSITY = 1.2
 
 function KeyLight({ span }) {
   const light = useRef()
@@ -169,23 +211,24 @@ function KeyLight({ span }) {
 function GroundShadow({ fit }) {
   if (!fit || !fit.footprint) return null
   const y = CENTER_Y - fit.halfHeight
-  const height = fit.halfHeight * 2
+  // Flat models (a long deck) still get some reach
+  const height = Math.max(fit.halfHeight * 2, fit.footprint * 0.25)
   return (
     <>
-      <ContactShadows
+      <ContactShadow
         position={[0, y - 0.001, 0]}
         scale={fit.footprint * SOFT_SHADOW.size}
         opacity={SOFT_SHADOW.opacity}
         blur={SOFT_SHADOW.blur}
-        far={Math.max(height * SOFT_SHADOW.reach, 0.01)}
+        far={height * SOFT_SHADOW.reach}
         resolution={512}
       />
-      <ContactShadows
+      <ContactShadow
         position={[0, y - 0.0005, 0]}
         scale={fit.footprint * CONTACT_SHADOW.size}
         opacity={CONTACT_SHADOW.opacity}
         blur={CONTACT_SHADOW.blur}
-        far={Math.max(height * CONTACT_SHADOW.reach, 0.005)}
+        far={height * CONTACT_SHADOW.reach}
         resolution={1024}
       />
     </>
@@ -199,20 +242,33 @@ export default function WorkScene({ onActiveChange, navRef }) {
 
   const { scene } = useGLTF('/GLTFs/Models.glb')
   const modelGroup = scene.getObjectByName('Models')
-  const models = modelGroup ? modelGroup.children : []
+  const models = useMemo(
+    () => (modelGroup ? orderModels(modelGroup.children) : []),
+    [modelGroup],
+  )
   const count = models.length
 
   const [index, setIndex] = useState(0)
   // Refit when the canvas changes shape (window resize, phone rotation)
   const aspect = size.width / Math.max(size.height, 1)
   const span = fitSpan(aspect)
-  const fits = useMemo(() => models.map((m) => computeFit(m, span)), [models, span])
+  const fits = useMemo(
+    () => models.map((m) => computeFit(m, span)),
+    [models, span],
+  )
   const prev = () => setIndex((i) => Math.max(0, i - 1))
   const next = () => setIndex((i) => Math.min(count - 1, i + 1))
   const nextWrapping = () => setIndex((i) => (i + 1) % count)
 
   // Pointer state shared with the active slide
-  const input = useRef({ dragging: false, lastX: 0, lastY: 0, moved: 0, yaw: 0, tilt: 0 })
+  const input = useRef({
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+    moved: 0,
+    yaw: 0,
+    tilt: 0,
+  })
 
   // New slide starts upright
   useEffect(() => {
@@ -272,7 +328,11 @@ export default function WorkScene({ onActiveChange, navRef }) {
       u.lastY = e.clientY
       u.moved += Math.abs(dx) + Math.abs(dy)
       u.yaw += dx * DRAG_YAW
-      u.tilt = THREE.MathUtils.clamp(u.tilt + dy * DRAG_TILT, -MAX_TILT, MAX_TILT)
+      u.tilt = THREE.MathUtils.clamp(
+        u.tilt + dy * DRAG_TILT,
+        -MAX_TILT,
+        MAX_TILT,
+      )
     }
     const onUp = () => {
       input.current.dragging = false
@@ -335,9 +395,14 @@ export default function WorkScene({ onActiveChange, navRef }) {
 
   return (
     <>
-      <PerspectiveCamera ref={cam} makeDefault position={CAM_POS} fov={CAM_FOV} />
+      <PerspectiveCamera
+        ref={cam}
+        makeDefault
+        position={CAM_POS}
+        fov={CAM_FOV}
+      />
 
-      <ambientLight intensity={0.5} />
+      <ambientLight intensity={0.3} />
       <pointLight ref={light} position-z={-15} intensity={1} color="#F8C069" />
       <KeyLight span={span} />
 
@@ -356,7 +421,7 @@ export default function WorkScene({ onActiveChange, navRef }) {
           ))}
         </a.group>
 
-        <Environment preset="warehouse" />
+        <Environment preset="warehouse" environmentIntensity={ENV_INTENSITY} />
 
         <GroundShadow fit={fits[index]} />
       </Suspense>

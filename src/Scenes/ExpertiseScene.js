@@ -1,4 +1,4 @@
-import React, { useRef, Suspense } from 'react'
+import React, { useRef, useState, useEffect, Suspense } from 'react'
 import { useFrame } from '@react-three/fiber'
 import {
   PerspectiveCamera,
@@ -11,7 +11,7 @@ import {
 } from '@react-three/drei'
 
 const SCREEN_IMAGES = {
-  structural: '/pictures/structural.png',
+  structural: '/pictures/structural.gif',
   parametric: '/pictures/parametric.gif',
   data_visualization: '/pictures/data_visualization.gif',
   coding: '/pictures/coding.png',
@@ -31,7 +31,9 @@ function useClick(onClick) {
       const start = downAt.current
       downAt.current = null
       if (!start || !onClick) return
-      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < CLICK_TOLERANCE) {
+      if (
+        Math.hypot(e.clientX - start.x, e.clientY - start.y) < CLICK_TOLERANCE
+      ) {
         e.stopPropagation()
         onClick()
       }
@@ -100,7 +102,146 @@ function Laptop({ screenUrl, onClick }) {
 
 // ── Image on its own (instead of on the laptop screen) ───────────────────────
 // A plain image laid over the canvas (see App.js), not part of the 3D scene.
+// Image sequences: single frames played by the page, each with its title,
+// instead of a GIF (a page cannot tell which frame a GIF shows, so titles
+// could not follow it). Frames are public/pictures/<folder>/01.webp, 02.webp, …
+// one per title, made from the GIF of the same name.
+const FRAME_SEQUENCES = {
+  structural: {
+    folder: '/pictures/structural',
+    frameMs: 1000, // how long each frame shows, as in the GIF
+    // Where the title starts: share of the image width from its left edge.
+    // 0.119 = the bridge's left end (the image has empty space around it).
+    titleInset: 0.119,
+    titles: [
+      'Floating in superstructure span 2 with formwork and precast elements',
+      'Lifting in superstructure span 2',
+      'Adding spans 1 and 3',
+      'Gap closure (placing the remaining precast elements)',
+      'Load transfer (precast elements span 1)',
+      'Load transfer (precast elements span 3)',
+      'Casting in-situ concrete, stage 1 - span 1',
+      'Casting in-situ concrete, stage 2 - span 3',
+      'Casting in-situ concrete, stage 3 - span 2',
+      'Casting in-situ concrete, stage 4 - gap closure span 1',
+      'Casting in-situ concrete, stage 5 - gap closure span 3',
+      'Composite action',
+      'Creep and shrinkage until opening to traffic, step 1',
+      'Creep and shrinkage until opening to traffic, step 2',
+      'UDL permanent share, creep and shrinkage, step 1',
+      'UDL permanent share, creep and shrinkage, step 3',
+      'Creep and shrinkage until t = ∞',
+    ],
+  },
+}
+
+const pad = (n) => String(n).padStart(2, '0')
+const frameUrl = (folder, i) => `${folder}/${pad(i + 1)}.webp`
+
+// Where the picture itself is drawn: the image box can be larger than the
+// picture (object-fit: contain), so work it out from the picture's
+// proportions. Relative to the image's parent, in px. Leaves out the
+// fade-in's slide (transform), so the result is where the image comes to rest.
+function pictureRect(img) {
+  const rect = img.getBoundingClientRect()
+  const slide = new DOMMatrixReadOnly(getComputedStyle(img).transform)
+  const box = {
+    left: rect.left - slide.m41,
+    top: rect.top - slide.m42,
+    width: rect.width,
+    height: rect.height,
+  }
+  const parent = img.offsetParent.getBoundingClientRect()
+  const ratio = img.naturalWidth / img.naturalHeight || 1
+  const width = Math.min(box.width, box.height * ratio)
+  const height = width / ratio
+  return {
+    left: box.left - parent.left + (box.width - width) / 2,
+    width,
+    bottom: box.top - parent.top + (box.height + height) / 2,
+  }
+}
+
+function FrameSequence({ sequence, onClick }) {
+  const { folder, frameMs, titles, titleInset = 0 } = sequence
+  const img = useRef()
+  const [index, setIndex] = useState(0)
+  const [ready, setReady] = useState(false)
+  const [pos, setPos] = useState(null)
+
+  // Load every frame first, so none flickers in while playing
+  useEffect(() => {
+    let cancelled = false
+    Promise.all(
+      titles.map(
+        (_, i) =>
+          new Promise((resolve) => {
+            const image = new Image()
+            image.onload = image.onerror = resolve
+            image.src = frameUrl(folder, i)
+          }),
+      ),
+    ).then(() => !cancelled && setReady(true))
+    return () => {
+      cancelled = true
+    }
+  }, [folder, titles])
+
+  // Next frame every frameMs, from the first again after the last
+  useEffect(() => {
+    if (!ready) return
+    const id = setInterval(() => setIndex((i) => (i + 1) % titles.length), frameMs)
+    return () => clearInterval(id)
+  }, [ready, frameMs, titles.length])
+
+  // Title under the picture, from titleInset; again when the window changes size
+  useEffect(() => {
+    const place = () => img.current && setPos(pictureRect(img.current))
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [])
+
+  return (
+    <>
+      <img
+        ref={img}
+        className="expertise-image"
+        src={frameUrl(folder, index)}
+        alt=""
+        draggable={false}
+        onClick={onClick}
+        onLoad={() => setPos(pictureRect(img.current))}
+      />
+      {pos && (
+        <p
+          className="expertise-frame-title"
+          style={{
+            left: pos.left + pos.width * titleInset,
+            top: pos.bottom,
+          }}
+        >
+          <span className="expertise-frame-count">
+            {pad(index + 1)} / {pad(titles.length)}
+          </span>
+          {titles[index]}
+        </p>
+      )}
+    </>
+  )
+}
+
 export function ExpertiseImage({ selectedExpertise, onClick }) {
+  const sequence = FRAME_SEQUENCES[selectedExpertise]
+  if (sequence) {
+    return (
+      <FrameSequence
+        key={selectedExpertise} // starts at the first frame on every visit
+        sequence={sequence}
+        onClick={onClick}
+      />
+    )
+  }
+
   const url = SCREEN_IMAGES[selectedExpertise] ?? DEFAULT_IMAGE
   return (
     <img

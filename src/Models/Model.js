@@ -167,7 +167,8 @@ export default function Model({ group, onPointerDown, onPointerUp }) {
         onPointerUp={onPointerUp}
       >
         <boxGeometry args={[bboxSize.x, bboxSize.y, bboxSize.z]} />
-        <meshBasicMaterial transparent opacity={0} />
+        {/* visible={false}: not drawn (also not into the ground shadow), still clickable */}
+        <meshBasicMaterial visible={false} />
       </mesh>
     </a.group>
   )

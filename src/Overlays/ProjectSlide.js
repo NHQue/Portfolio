@@ -15,6 +15,7 @@ function fitTitle(text, vw) {
 }
 
 export function years({ year, yearEnd, yearAdditional }) {
+  if (!year) return null // no year: the row is left out
   let s = yearEnd ? `${year} – ${yearEnd}` : `${year}`
   if (yearAdditional) s += `, ${yearAdditional}`
   return s

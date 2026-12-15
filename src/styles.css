@@ -377,6 +377,43 @@ svg {
   animation: ps-in 0.45s ease both;
 }
 
+/* Title of the frame being shown (image sequences in ExpertiseScene.js),
+   below the picture, starting where its content starts (titleInset) */
+.expertise-frame-title {
+  position: absolute;
+  z-index: 1;
+  margin-top: 4px;
+  max-width: 90%;
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  font-size: clamp(10px, 0.7vw, 12px);
+  color: rgba(32, 32, 32, 0.3); /* 70% see-through */
+  pointer-events: none;
+  animation: ps-in 0.45s ease both; /* fades in together with the image */
+}
+
+.expertise-frame-count {
+  margin-right: 1.5em;
+  opacity: 0.5; /* of the title's 30%: about 15% */
+}
+
+/* Desktop: the image sits in a fixed area of the right half, between title
+   and footer. The whole image is shown inside it, uncropped and centred. */
+@media not all and (max-aspect-ratio: 8/7) {
+  .expertise-image {
+    /* Images ignore right/bottom when sized auto: give the size directly */
+    top: 28.5%; /* just below the title */
+    left: -19%; /* into the left half, under the end of the title */
+    width: 104%; /* ends about 15% in from the right edge */
+    height: 57%; /* leaves room below for the frame title, above the footer */
+    translate: none;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    object-position: center;
+  }
+}
+
 /* ---- Work carousel: text side of a project slide ---------------------- */
 
 .project-slide {
