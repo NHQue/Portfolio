@@ -135,9 +135,7 @@ export default function AboutOverlay({ onLogoClick }) {
       <header className="ab-header">
         <div>
           <h1 className="ab-title">About</h1>
-          <p className="ps-lead">
-            Niklas Haschke. Structural engineer and developer.
-          </p>
+          <p className="ps-lead">Structural engineer and developer.</p>
         </div>
         <img
           className="ab-portrait"

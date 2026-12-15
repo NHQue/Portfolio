@@ -16,9 +16,8 @@ import Sculpture from '../Models/Sculpture'
 // but it can also handle 3rd–party objs, just wrap them in "a".
 const AnimatedMaterial = a(MeshDistortMaterial)
 
-const GOLD_CURSOR = `url('data:image/svg+xml;base64,${btoa(
-  '<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="10" fill="#E8B059"/></svg>',
-)}'), auto`
+// The orange dot cursor, defined in styles.css
+const GOLD_CURSOR = 'var(--cursor-dot)'
 
 export default function Scene({ setBg, onEnter }) {
   // Where the pointer went down, to tell a click from an orbit drag

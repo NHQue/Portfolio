@@ -15,6 +15,7 @@ import WorkScene from './Scenes/WorkScene'
 import ExpertiseScene, { ExpertiseImage } from './Scenes/ExpertiseScene'
 
 import Footer from './Footer'
+import CarouselNav from './CarouselNav'
 
 export default function App() {
   const [activeSection, setActiveSection] = React.useState(null)
@@ -88,11 +89,16 @@ export default function App() {
   return (
     <a.main
       style={{ background }}
-      className={activeSection === 'About' ? 'is-about' : undefined}
+      // About and All Projects are full pages without a 3D view
+      className={
+        activeSection === 'About' || activeSection === 'Projects'
+          ? 'is-about'
+          : undefined
+      }
     >
       <div className="canvas" style={{ position: 'relative' }}>
         <Canvas
-          shadows={false}
+          shadows // soft shadow maps; only lights with castShadow use them
           dpr={[1, 2]}
           style={{ position: 'absolute', inset: 0 }}
         >
@@ -108,6 +114,26 @@ export default function App() {
             onClick={nextExpertiseWrapping}
           />
         )}
+
+        {/* Counter and arrows, above the model / image */}
+        {activeSection === 'Work' && activeSlide && (
+          <CarouselNav
+            index={activeSlide.index}
+            total={activeSlide.total}
+            onPrev={() => carouselNav.current?.prev()}
+            onNext={() => carouselNav.current?.next()}
+            label="project"
+          />
+        )}
+        {activeSection === 'Expertise' && (
+          <CarouselNav
+            index={expertiseIndex}
+            total={expertise.length}
+            onPrev={prevExpertise}
+            onNext={nextExpertise}
+            label="expertise"
+          />
+        )}
       </div>
 
       {!activeSection && <HomeOverlay />}
@@ -115,8 +141,6 @@ export default function App() {
       {activeSection === 'Work' && (
         <ProjectSlide
           slide={activeSlide}
-          onPrev={() => carouselNav.current?.prev()}
-          onNext={() => carouselNav.current?.next()}
           onShowAll={() => setActiveSection('Projects')}
           onLogoClick={() => setActiveSection(null)}
         />
@@ -127,6 +151,7 @@ export default function App() {
           onProjectClick={handleProjectClick}
           selectedProject={selectedProject}
           onClose={() => setActiveSection('Work')}
+          onLogoClick={() => setActiveSection(null)}
         />
       )}
 

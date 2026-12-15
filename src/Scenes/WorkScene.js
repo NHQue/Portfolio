@@ -1,4 +1,11 @@
-import React, { Suspense, useEffect, useState, useRef, useMemo } from 'react'
+import React, {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useRef,
+  useMemo,
+} from 'react'
 import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
@@ -15,6 +22,7 @@ import { projects } from '../Projects'
 // ---- Tweakables -----------------------------------------------------------
 const SPACING = 0.75 // distance between models: one model per view
 const FILL = 0.8 // share of the visible width/height a model may take up
+const FILL_PORTRAIT = 1.0 // the same on tall (phone) screens
 const SIDE_SCALE = 0.55 // neighbours shrink while they slide out
 // Ground shadow, in two layers: a tight dark one where the model touches the
 // ground, and a wide soft one for the whole model. Sizes are multiples of the
@@ -46,7 +54,10 @@ const CAM_DIST = Math.hypot(
 function fitSpan(aspect) {
   const visibleHeight = 2 * CAM_DIST * Math.tan(THREE.MathUtils.degToRad(CAM_FOV / 2))
   const visibleWidth = visibleHeight * aspect
-  return FILL * Math.min(visibleWidth, visibleHeight)
+  // On tall screens (phones) the width decides, and the 3D diagonal is a
+  // cautious measure: let the model use more of it there
+  const fill = aspect < 1 ? FILL_PORTRAIT : FILL
+  return fill * Math.min(visibleWidth, visibleHeight)
 }
 
 // Geometry often sits off its origin, and models differ a lot in size and
@@ -104,6 +115,51 @@ function Slide({ child, fit, x, isActive, input, onClick }) {
         </group>
       </group>
     </a.group>
+  )
+}
+
+// Sun-like light that casts real shadows: the model shading itself (roof on
+// slab, floor on floor). Fixed in place while the model turns beneath it, so
+// the shadows move across the model. Its shadow area covers one model.
+const KEY_LIGHT_DIR = new THREE.Vector3(0.6, 1, 0.45).normalize()
+const KEY_LIGHT_DIST = 2
+const KEY_LIGHT_INTENSITY = 1.2
+
+function KeyLight({ span }) {
+  const light = useRef()
+  const target = useMemo(() => new THREE.Object3D(), [])
+
+  // Fit the shadow camera around the model in the centre slot
+  useLayoutEffect(() => {
+    const cam = light.current.shadow.camera
+    const half = span * 0.6
+    cam.left = -half
+    cam.right = half
+    cam.top = half
+    cam.bottom = -half
+    cam.near = 0.1
+    cam.far = KEY_LIGHT_DIST * 2
+    cam.updateProjectionMatrix()
+  }, [span])
+
+  const origin = new THREE.Vector3(0, CENTER_Y, 0)
+  const position = origin.clone().addScaledVector(KEY_LIGHT_DIR, KEY_LIGHT_DIST)
+
+  return (
+    <>
+      <primitive object={target} position={origin.toArray()} />
+      <directionalLight
+        ref={light}
+        target={target}
+        position={position.toArray()}
+        intensity={KEY_LIGHT_INTENSITY}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.002}
+        shadow-radius={4}
+      />
+    </>
   )
 }
 
@@ -205,7 +261,7 @@ export default function WorkScene({ onActiveChange, navRef }) {
         lastY: e.clientY,
         moved: 0,
       })
-      el.style.cursor = 'grabbing'
+      el.style.cursor = 'var(--cursor-dot-hover)' // black dot while dragging
     }
     const onMove = (e) => {
       const u = input.current
@@ -220,7 +276,7 @@ export default function WorkScene({ onActiveChange, navRef }) {
     }
     const onUp = () => {
       input.current.dragging = false
-      el.style.cursor = 'grab'
+      el.style.cursor = '' // back to the orange dot
     }
     const onWheel = (e) => {
       e.preventDefault()
@@ -239,7 +295,6 @@ export default function WorkScene({ onActiveChange, navRef }) {
     }
 
     el.style.touchAction = 'none' // dragging turns the model on touch screens too
-    el.style.cursor = 'grab'
     el.addEventListener('pointerdown', onDown)
     el.addEventListener('pointermove', onMove)
     el.addEventListener('pointerup', onUp)
@@ -284,6 +339,7 @@ export default function WorkScene({ onActiveChange, navRef }) {
 
       <ambientLight intensity={0.5} />
       <pointLight ref={light} position-z={-15} intensity={1} color="#F8C069" />
+      <KeyLight span={span} />
 
       <Suspense fallback={null}>
         <a.group position-x={trackX}>

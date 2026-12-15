@@ -68,6 +68,10 @@ svg {
 }
 
 :root {
+  /* One size for the big page titles (Selected Projects, Expertise, About,
+     All Projects). Sized so the longest title word, "Visualization"
+     (13 letters), still fits the half-screen text column. */
+  --page-title-size: min(7vw, calc((50vw - 96px) / 7.54));
   --font-family-italiana: 'Italiana', sans-serif;
   --font-family-inter: 'Inter', sans-serif;
   --text-black: rgba(0, 0, 0, 1);
@@ -259,10 +263,36 @@ main {
   padding: 0;
 }
 
-body {
-  cursor:
-    url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIxMCIgZmlsbD0iI0U4QjA1OSIvPjwvc3ZnPg=='),
+/* ---- Cursor: a dot instead of the arrow and the pointer hand ---------- */
+/* Orange dot everywhere; over anything clickable it turns black and grows.
+   The numbers after url() put the click point in the dot's centre. */
+:root {
+  --cursor-dot:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%23E8B059'/%3E%3C/svg%3E")
+      16 16,
     auto;
+  --cursor-dot-hover:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='14' fill='%23202020'/%3E%3C/svg%3E")
+      20 20,
+    auto;
+}
+
+body {
+  cursor: var(--cursor-dot);
+}
+
+/* Clickable things. !important beats the inline `cursor: pointer` styles
+   set in the components. */
+a,
+button,
+[style*='cursor: pointer'],
+.expertise-image,
+.project-row {
+  cursor: var(--cursor-dot-hover) !important;
+}
+
+button:disabled {
+  cursor: var(--cursor-dot) !important;
 }
 
 main {
@@ -343,7 +373,6 @@ svg {
   height: auto;
   max-width: min(85%, 900px);
   max-height: 75%;
-  cursor: pointer;
   user-select: none;
   animation: ps-in 0.45s ease both;
 }
@@ -367,12 +396,10 @@ svg {
   border: none;
   font: inherit;
   color: inherit;
-  cursor: pointer;
 }
 
 .project-slide button:disabled {
   opacity: 0.2;
-  cursor: default;
 }
 
 .ps-bar {
@@ -408,6 +435,30 @@ svg {
   padding: 0 2px;
 }
 
+/* Counter and arrows of Work and Expertise, centred above the model or
+   image in the 3D half */
+.carousel-nav {
+  position: absolute;
+  top: clamp(16px, 8%, 120px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  font-family: var(--font-family-inter);
+  color: #202020;
+}
+
+.carousel-nav button {
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+}
+
+.carousel-nav button:disabled {
+  opacity: 0.2;
+}
+
 .ps-content {
   flex: 1;
   display: flex;
@@ -436,6 +487,34 @@ svg {
   margin-bottom: 0.9em;
 }
 
+/* Big page title, same size on every page */
+.page-title {
+  font-size: var(--page-title-size);
+}
+
+/* Work: title with the "All projects" link under its right end. The wrap is
+   only as wide as the title, so the link lines up with the title's end. */
+.ps-title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: calc(var(--page-title-size) * 0.9);
+}
+
+.ps-title-wrap .ps-title {
+  align-self: stretch;
+  margin-bottom: 0.25em;
+}
+
+/* .project-slide in front: beats `.project-slide button { font: inherit }` */
+.project-slide .ps-title-link {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
 .ps-lead,
 .ps-body {
   max-width: 30ch;
@@ -453,33 +532,34 @@ svg {
    of the column under the page title */
 .ps-project {
   margin-top: auto;
+  margin-bottom: 40px; /* clear of the fixed footer */
   animation: ps-in 0.45s ease both;
 }
 
 .ps-project-name {
-  margin-bottom: 0.5em;
+  margin-bottom: 0.45em;
 }
 
 /* Project details: labels in a narrow monospace column, values beside them */
 .ps-details {
   display: grid;
   grid-template-columns: max-content 1fr;
-  column-gap: 24px;
-  row-gap: 10px;
-  max-width: 560px;
+  column-gap: 20px;
+  row-gap: 6px;
+  max-width: 480px;
   align-items: baseline;
 }
 
 .ps-details dt {
   font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
     monospace;
-  font-size: 12px;
+  font-size: 11px;
   opacity: 0.5;
 }
 
 .ps-details dd {
   margin: 0;
-  font-size: clamp(14px, 1.1vw, 18px);
+  font-size: clamp(12px, 0.9vw, 15px);
   line-height: 1.3;
 }
 
@@ -589,7 +669,7 @@ main.is-about .canvas {
 }
 
 .ab-title {
-  font-size: clamp(64px, 11vw, 200px);
+  font-size: var(--page-title-size);
   font-weight: 700;
   line-height: 0.85;
   letter-spacing: -0.05em;
@@ -652,6 +732,96 @@ main.is-about .canvas {
   line-height: 1.6;
 }
 
+/* ---- All Projects: full page, built like About ------------------------ */
+
+.all-projects .ap-bar {
+  margin: 24px 0 16px;
+}
+
+.all-projects button {
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+.ap-list {
+  list-style: none;
+  border-top: 1px solid rgba(32, 32, 32, 0.15);
+}
+
+.ap-item {
+  border-bottom: 1px solid rgba(32, 32, 32, 0.15);
+}
+
+.ap-row {
+  display: grid;
+  grid-template-columns: 110px 96px minmax(0, 1fr) minmax(0, 220px);
+  gap: 24px;
+  align-items: center;
+  width: 100%;
+  padding: 14px 0;
+  transition: opacity 0.2s ease;
+}
+
+.ap-row:hover {
+  opacity: 0.6;
+}
+
+.ap-item.is-open .ab-entry-title {
+  color: #e8b059;
+}
+
+.ap-picto {
+  display: block;
+  width: 96px;
+  height: 56px;
+}
+
+.ap-picto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* the PNGs have transparent backgrounds */
+}
+
+.ap-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ap-role {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  font-size: 12px;
+  opacity: 0.6;
+  text-align: right;
+}
+
+/* Opened row: the details, lined up under the name */
+.ap-details {
+  padding: 4px 0 20px calc(110px + 96px + 2 * 24px);
+  animation: ps-in 0.3s ease both;
+}
+
+@media only screen and (max-width: 900px) {
+  .ap-row {
+    grid-template-columns: 56px 64px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .ap-picto {
+    width: 64px;
+    height: 40px;
+  }
+  .ap-role {
+    display: none;
+  }
+  .ap-details {
+    padding-left: 0;
+  }
+}
+
 @media only screen and (max-width: 900px) {
   .ab-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -671,11 +841,55 @@ main.is-about .canvas {
     width: calc(100% + 80px);
     margin: -56px -40px 0;
   }
-  .project-slide .site-header {
-    margin: -20px -20px 0;
-  }
   .project-slide {
+    /* Side padding that lines the text up with Home's: Home's drawing
+       (583 x 720) is scaled by --home-s and centred, and its text starts
+       40 units in */
+    --home-s: min(100vw / 583, 60vh / 720);
+    --mobile-pad: calc((100vw - 583 * var(--home-s)) / 2 + 40 * var(--home-s));
     height: auto;
-    padding: 20px 20px 96px;
+    padding: 20px var(--mobile-pad) 96px;
+  }
+
+  /* Work and Expertise, stacked: 3D view, then the header (where Home has
+     it, under the 3D view), then the text. The text panel takes only the
+     height it needs and the 3D view gets the rest (not a 50/50 split). */
+  .overlay.project-slide {
+    flex: none;
+    /* The panel grows with its text here, so nothing needs clipping; and
+       clipping would hide the header once it is moved up out of the panel */
+    overflow: visible;
+    --mobile-header-lift: -4vh; /* how far the header moves up */
+  }
+  /* Header at Home's size and place: the same width as Home's drawing
+     (583 units at --home-s), centred like it, so the logo starts where the
+     text starts (40 units in, as on Home) */
+  .project-slide .site-header {
+    order: -1; /* first in the panel: the stacked-layout svg rule says order: 2 */
+    width: calc(583 * var(--home-s));
+    max-width: none; /* the stacked-layout svg rule caps it at the text width */
+    margin: -20px 0 0 calc(-40 * var(--home-s));
+    /* Up into the bottom of the 3D view, closer to where Home has it. Only
+       the header moves; the text below keeps its place. */
+    position: relative;
+    top: var(--mobile-header-lift);
+    z-index: 3; /* above the 3D view and the Expertise image */
+  }
+  /* Titles: the text column is the full width here, not half the screen,
+     so the desktop sizes (based on 50vw) would come out tiny on a phone */
+  .project-slide .page-title {
+    font-size: min(11vw, calc((100vw - 2 * var(--mobile-pad)) / 7.54));
+  }
+  .project-slide .ps-project-name {
+    font-size: clamp(20px, 6vw, 32px) !important; /* beats the inline desktop size */
+  }
+
+  main:has(.project-slide) .canvas {
+    /* Whatever height the text leaves, but at least half the screen. Not
+       height: 100% (from the base .canvas rule): that pushed the text off
+       the bottom of the screen. */
+    flex: 1 1 0;
+    height: auto;
+    min-height: 50vh;
   }
 }

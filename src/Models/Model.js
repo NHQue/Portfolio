@@ -1,9 +1,10 @@
 import React, { useMemo } from 'react'
 import * as THREE from 'three'
-import { Edges } from '@react-three/drei'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { a } from '@react-spring/three'
 
 const MODEL_SCALE = 0.3
+const EDGE_THRESHOLD = 20 // degrees between faces before an edge line is drawn
 
 // Look of each material group: surface and edge lines
 const LOOKS = {
@@ -19,6 +20,65 @@ const LOOKS = {
     material: { color: '#e9cc95', roughness: 0.7, metalness: 0.0 },
     edges: { color: '#7a5a2a', opacity: 0.45 },
   },
+}
+
+// One shared surface and line material per group, for every model
+const MATERIALS = Object.fromEntries(
+  Object.entries(LOOKS).map(([kind, look]) => [
+    kind,
+    {
+      surface: new THREE.MeshStandardMaterial(look.material),
+      lines: new THREE.LineBasicMaterial({ ...look.edges, transparent: true }),
+    },
+  ]),
+)
+
+// Merge a list of meshes' geometries into one. Models.glb holds thousands of
+// small pieces; drawing each separately (and outlining each) made the Work
+// page slow to open. Like before, the pieces' own transforms are not applied.
+function mergeMeshes(meshes) {
+  if (meshes.length === 0) return null
+  // mergeGeometries needs the same attributes everywhere, and either all
+  // indexed or none: keep position and normal, and drop the index if mixed
+  const allIndexed = meshes.every((m) => m.geometry.index)
+  const parts = meshes.map((m) => {
+    let g = new THREE.BufferGeometry()
+    g.setAttribute('position', m.geometry.getAttribute('position'))
+    if (m.geometry.getAttribute('normal')) {
+      g.setAttribute('normal', m.geometry.getAttribute('normal'))
+    }
+    if (allIndexed) g.setIndex(m.geometry.index)
+    else if (m.geometry.index) g = g.toNonIndexed()
+    if (!g.getAttribute('normal')) g.computeVertexNormals()
+    return g
+  })
+  const merged = mergeGeometries(parts, false)
+  parts.forEach((g) => g.dispose())
+  return merged
+}
+
+// Merged surfaces and their edge lines, per material group. Cached per model,
+// so opening the Work page again does not redo the work.
+const builtCache = new WeakMap()
+function buildModel(group) {
+  if (builtCache.has(group)) return builtCache.get(group)
+  const { concreteMeshes, steelMeshes, timberMeshes } = collectMeshes(group)
+  const parts = []
+  for (const [kind, meshes] of [
+    ['concrete', concreteMeshes],
+    ['steel', steelMeshes],
+    ['timber', timberMeshes],
+  ]) {
+    if (meshes.length === 0) continue
+    const surface = mergeMeshes(meshes)
+    if (!surface) {
+      console.warn(`Could not merge the ${kind} parts of "${group.name}"`)
+      continue
+    }
+    parts.push({ kind, surface, edges: new THREE.EdgesGeometry(surface, EDGE_THRESHOLD) })
+  }
+  builtCache.set(group, parts)
+  return parts
 }
 
 // Sort a GLB model's meshes by material, from the name of their top-level
@@ -69,20 +129,8 @@ export function modelBounds(group) {
 }
 
 export default function Model({ group, onPointerDown, onPointerUp }) {
-  const { concreteMeshes, steelMeshes, timberMeshes, allMeshes } = useMemo(
-    () => collectMeshes(group),
-    [group],
-  )
-
-  // Every drawn part with its material group
-  const pieces = useMemo(
-    () => [
-      ...concreteMeshes.map((mesh) => ({ mesh, kind: 'concrete' })),
-      ...steelMeshes.map((mesh) => ({ mesh, kind: 'steel' })),
-      ...timberMeshes.map((mesh) => ({ mesh, kind: 'timber' })),
-    ],
-    [concreteMeshes, steelMeshes, timberMeshes],
-  )
+  const { allMeshes } = useMemo(() => collectMeshes(group), [group])
+  const parts = useMemo(() => buildModel(group), [group])
 
   const { bboxSize, bboxCenter } = useMemo(() => {
     const box = new THREE.Box3()
@@ -100,20 +148,17 @@ export default function Model({ group, onPointerDown, onPointerUp }) {
       rotation={group.rotation}
       scale={MODEL_SCALE}
     >
-      {pieces.map((p) => {
-        const look = LOOKS[p.kind]
-        return (
+      {parts.map((p) => (
+        <group key={p.kind}>
           <mesh
-            key={p.mesh.uuid}
-            geometry={p.mesh.geometry}
+            geometry={p.surface}
+            material={MATERIALS[p.kind].surface}
             castShadow
             receiveShadow
-          >
-            <meshStandardMaterial {...look.material} />
-            <Edges threshold={20} transparent {...look.edges} />
-          </mesh>
-        )
-      })}
+          />
+          <lineSegments geometry={p.edges} material={MATERIALS[p.kind].lines} />
+        </group>
+      ))}
 
       {/* Invisible bounding box — captures clicks */}
       <mesh
