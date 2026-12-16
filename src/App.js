@@ -57,6 +57,28 @@ export default function App() {
     if (activeSection === 'About') set({ background: '#e0e0e0' })
   }, [activeSection, set])
 
+  // The page and the phone browser's bars (status bar, toolbars) take the
+  // same background as the app, so no white shows around it
+  React.useEffect(() => {
+    let frame
+    const sync = () => {
+      const color = background.get()
+      document.documentElement.style.background = color
+      document.body.style.background = color
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', color)
+    }
+    // Follow the colour while it animates, then stop
+    const start = performance.now()
+    const tick = () => {
+      sync()
+      if (performance.now() - start < 1500) frame = requestAnimationFrame(tick)
+    }
+    tick()
+    return () => cancelAnimationFrame(frame)
+  }, [activeSection, background])
+
   // Determine which 3D scene to render
   const renderScene = () => {
     if (activeSection === 'Work' || activeSection === 'Projects') {

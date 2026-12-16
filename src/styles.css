@@ -94,6 +94,14 @@ body {
   overflow-x: hidden;
 }
 
+/* Page background the same as the app's (main), so phone browsers fill the
+   area behind the status bar and around their toolbars with it, not white.
+   App.js keeps it in step when the background changes (About). */
+html,
+body {
+  background: #f0f0f0;
+}
+
 img {
   max-width: 100%;
   height: auto;
@@ -883,8 +891,14 @@ main.is-about .canvas {
     overflow: hidden;
     overscroll-behavior: none;
   }
+  /* Pinned to the screen: iPhone Safari can still move the page itself
+     (overflow: hidden is not always respected there), which pushed the
+     counter up under the status bar */
   main {
-    height: 100svh;
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
   }
   :root {
     /* Side padding that lines the text up with Home's: Home's drawing
