@@ -54,7 +54,7 @@ svg {
     order: 2;
     width: 100%;
     max-width: 100%;
-    height: 60vh;
+    height: 60svh;
   }
 }
 
@@ -333,7 +333,7 @@ svg {
     order: 2;
     width: 100%;
     max-width: 100%;
-    height: 60vh;
+    height: 60svh;
   }
 }
 /* 
@@ -873,11 +873,24 @@ main.is-about .canvas {
     width: calc(100% + 80px);
     margin: -56px -40px 0;
   }
+  /* The page itself never scrolls on phones. Sizes use svh: the screen
+     height with the browser's bars shown. vh is the height with them
+     hidden, which made the page taller than the screen, so it scrolled
+     under the fixed footer and pushed the counter off the top. */
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  main {
+    height: 100svh;
+  }
   :root {
     /* Side padding that lines the text up with Home's: Home's drawing
        (583 x 720) is scaled by --home-s and centred, and its text starts
        40 units in. On :root so the footer can use it too. */
-    --home-s: min(100vw / 583, 60vh / 720);
+    --home-s: min(100vw / 583, 60svh / 720);
     --mobile-pad: calc((100vw - 583 * var(--home-s)) / 2 + 40 * var(--home-s));
   }
   /* Footer: first menu word and last icon line up with the header and text */
@@ -922,7 +935,7 @@ main.is-about .canvas {
     /* The panel grows with its text here, so nothing needs clipping; and
        clipping would hide the header once it is moved up out of the panel */
     overflow: visible;
-    --mobile-header-lift: -4vh; /* how far the header moves up */
+    --mobile-header-lift: -4svh; /* how far the header moves up */
   }
   /* Header at Home's size and place: the same width as Home's drawing
      (583 units at --home-s), centred like it, so the logo starts where the
@@ -1007,14 +1020,15 @@ main.is-about .canvas {
 
   /* Work and Expertise: the 3D view / image area has the same fixed height
      on both, so the header below it lands at the same place on both. The
-     text panel takes the rest. */
+     text panel takes the rest. Only if the text needs more room (small
+     phones) does the 3D view give some up, so nothing has to scroll. */
   main:has(.project-slide) .canvas {
-    flex: none;
-    height: 48vh;
-    min-height: 0;
+    flex: 0 1 48svh;
+    height: auto;
+    min-height: 30svh;
   }
   .overlay.project-slide {
-    flex: 1 1 auto;
+    flex: 1 0 auto;
   }
   /* The image fills the area between the counter and the caption, as wide
      as the text column, shown whole and centred in it (object-fit: contain) */
@@ -1024,7 +1038,7 @@ main.is-about .canvas {
     width: calc(100% - 2 * var(--mobile-pad));
     /* Room below for the caption, above the header that is lifted into
        the bottom of the 3D view (--mobile-header-lift) */
-    height: calc(100% - 72px - 4vh - 48px);
+    height: calc(100% - 72px - 4svh - 48px);
     translate: none;
     max-width: none;
     max-height: none;
@@ -1036,5 +1050,25 @@ main.is-about .canvas {
   }
   .project-slide .ps-project-name {
     font-size: clamp(20px, 6vw, 32px) !important; /* beats the inline desktop size */
+  }
+}
+
+/* Short phones (e.g. iPhone SE): Work's details more compact, so they stay
+   clear of the footer without the page scrolling */
+@media only screen and (max-aspect-ratio: 8/7) and (max-height: 740px) {
+  .project-slide .ps-details {
+    row-gap: 2px;
+  }
+  .project-slide .ps-details dt {
+    font-size: 11px;
+  }
+  .project-slide .ps-details dd {
+    font-size: 13px;
+  }
+  .project-slide .ps-project-name {
+    font-size: 20px !important;
+  }
+  .overlay.project-slide {
+    padding-bottom: calc(clamp(68px, 10vw, 88px) + 12px);
   }
 }
