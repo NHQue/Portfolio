@@ -64,6 +64,7 @@ export default function Footer({ onNavigate, activeSection, fill }) {
 
   return (
     <footer
+      className="site-footer"
       style={{
         position: 'fixed',
         bottom: 0,

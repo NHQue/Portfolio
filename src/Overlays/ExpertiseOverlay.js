@@ -49,7 +49,7 @@ export default function ExpertiseOverlay({
   }, [onPrev, onNext])
 
   return (
-    <div className="overlay project-slide">
+    <div className="overlay project-slide expertise-slide">
       <SiteHeader onLogoClick={onLogoClick} />
 
       {/* Empty top bar, keeps the title at the same height as on Work. The

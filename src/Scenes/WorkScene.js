@@ -70,7 +70,7 @@ const SOFT_SHADOW = { size: 1.8, opacity: 0.6, blur: 2, reach: 1.2 } // reach: s
 // the surroundings (casts none). Less surroundings = darker shadows.
 const KEY_LIGHT_INTENSITY = 2
 const ENV_INTENSITY = 0.35
-const SPIN_SPEED = 0.25 // rad/s, slow turn of the active model when idle
+const SPIN_SPEED = 0 // rad/s, slow turn of the active model when idle (0 = off)
 const DRAG_YAW = 0.01 // rad per px of horizontal drag
 const DRAG_TILT = 0.005 // rad per px of vertical drag
 const MAX_TILT = 0.6 // rad, how far the model can be tipped towards/away

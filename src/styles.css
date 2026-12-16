@@ -799,11 +799,6 @@ main.is-about .canvas {
   align-items: center;
   width: 100%;
   padding: 14px 0;
-  transition: opacity 0.2s ease;
-}
-
-.ap-row:hover {
-  opacity: 0.6;
 }
 
 .ap-item.is-open .ab-entry-title {
@@ -878,12 +873,43 @@ main.is-about .canvas {
     width: calc(100% + 80px);
     margin: -56px -40px 0;
   }
-  .project-slide {
+  :root {
     /* Side padding that lines the text up with Home's: Home's drawing
        (583 x 720) is scaled by --home-s and centred, and its text starts
-       40 units in */
+       40 units in. On :root so the footer can use it too. */
     --home-s: min(100vw / 583, 60vh / 720);
     --mobile-pad: calc((100vw - 583 * var(--home-s)) / 2 + 40 * var(--home-s));
+  }
+  /* Footer: first menu word and last icon line up with the header and text */
+  .site-footer {
+    padding: 0 var(--mobile-pad) !important;
+  }
+  .site-footer nav > div:first-child {
+    padding-left: 0 !important;
+  }
+  .site-footer a:last-child {
+    padding-right: 0 !important;
+  }
+  /* Bigger on phones, scaling with the screen width so it still fits on
+     narrow ones. !important beats the inline styles in Footer.js. */
+  .site-footer {
+    height: clamp(68px, 10vw, 88px) !important;
+  }
+  .site-footer nav > div {
+    font-size: clamp(12px, 3.2vw, 20px) !important;
+    letter-spacing: 0.08em !important;
+    padding-left: clamp(6px, 2.6vw, 28px) !important;
+    padding-right: clamp(6px, 2.6vw, 28px) !important;
+  }
+  .site-footer a {
+    padding-left: clamp(5px, 1.8vw, 18px) !important;
+    padding-right: clamp(5px, 1.8vw, 18px) !important;
+  }
+  .site-footer a svg {
+    width: clamp(18px, 4.4vw, 28px) !important;
+    height: clamp(18px, 4.4vw, 28px) !important;
+  }
+  .project-slide {
     height: auto;
     padding: 20px var(--mobile-pad) 96px;
   }
@@ -905,28 +931,110 @@ main.is-about .canvas {
     order: -1; /* first in the panel: the stacked-layout svg rule says order: 2 */
     width: calc(583 * var(--home-s));
     max-width: none; /* the stacked-layout svg rule caps it at the text width */
-    margin: -20px 0 0 calc(-40 * var(--home-s));
-    /* Up into the bottom of the 3D view, closer to where Home has it. Only
-       the header moves; the text below keeps its place. */
+    /* Up into the bottom of the 3D view, closer to where Home has it. A
+       margin, not a relative offset, so the text below moves up with it
+       instead of leaving the header's old space empty. */
+    margin: calc(-20px + var(--mobile-header-lift)) 0 0
+      calc(-40 * var(--home-s));
     position: relative;
-    top: var(--mobile-header-lift);
     z-index: 3; /* above the 3D view and the Expertise image */
+  }
+  /* Lower half tighter: no empty top bar (the counter is above the image),
+     and the title, description and tools close together */
+  .project-slide .ps-bar {
+    display: none;
+  }
+  .project-slide .ps-content {
+    padding-top: 8px;
+  }
+  .expertise-slide .ps-title {
+    margin-bottom: 0.35em;
   }
   /* Titles: the text column is the full width here, not half the screen,
      so the desktop sizes (based on 50vw) would come out tiny on a phone */
+  /* One size for every title, so "Visualization" (the longest word) fits */
   .project-slide .page-title {
     font-size: min(11vw, calc((100vw - 2 * var(--mobile-pad)) / 7.54));
   }
-  .project-slide .ps-project-name {
-    font-size: clamp(20px, 6vw, 32px) !important; /* beats the inline desktop size */
+
+  /* Bigger text on phones: the desktop sizes are tuned to half a screen */
+  .project-slide .ps-lead,
+  .project-slide .ps-body {
+    font-size: clamp(20px, 5vw, 30px);
+    max-width: none;
+  }
+  .project-slide .ps-chip {
+    font-size: clamp(15px, 3.4vw, 20px);
+    padding: 4px 12px;
+  }
+  .project-slide .ps-lists ul {
+    font-size: clamp(15px, 3.4vw, 20px);
+  }
+  /* Tools and Work's details end at the same place, just above the footer
+     (the panel's bottom padding is the footer's height plus a gap) */
+  .project-slide .ps-lists,
+  .project-slide .ps-project {
+    margin-bottom: 0;
+  }
+  .overlay.project-slide {
+    padding-bottom: calc(clamp(68px, 10vw, 88px) + 32px);
+  }
+  /* Work: the project details, same sizes as the Expertise tools */
+  .project-slide .ps-details {
+    max-width: none;
+    column-gap: 24px;
+    row-gap: 8px;
+  }
+  .project-slide .ps-details dt {
+    font-size: clamp(13px, 2.8vw, 17px);
+  }
+  .project-slide .ps-details dd {
+    font-size: clamp(15px, 3.4vw, 20px);
   }
 
+  /* Counter and arrows: big enough to read and tap */
+  .carousel-nav {
+    top: 12px;
+  }
+  .carousel-nav .ps-nav {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .carousel-nav button {
+    font-size: 26px;
+    padding: 6px 10px;
+  }
+
+  /* Work and Expertise: the 3D view / image area has the same fixed height
+     on both, so the header below it lands at the same place on both. The
+     text panel takes the rest. */
   main:has(.project-slide) .canvas {
-    /* Whatever height the text leaves, but at least half the screen. Not
-       height: 100% (from the base .canvas rule): that pushed the text off
-       the bottom of the screen. */
-    flex: 1 1 0;
-    height: auto;
-    min-height: 50vh;
+    flex: none;
+    height: 48vh;
+    min-height: 0;
+  }
+  .overlay.project-slide {
+    flex: 1 1 auto;
+  }
+  /* The image fills the area between the counter and the caption, as wide
+     as the text column, shown whole and centred in it (object-fit: contain) */
+  .expertise-image {
+    top: 72px; /* below the counter */
+    left: var(--mobile-pad);
+    width: calc(100% - 2 * var(--mobile-pad));
+    /* Room below for the caption, above the header that is lifted into
+       the bottom of the 3D view (--mobile-header-lift) */
+    height: calc(100% - 72px - 4vh - 48px);
+    translate: none;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    object-position: center;
+  }
+  .expertise-frame-title {
+    font-size: 11px;
+  }
+  .project-slide .ps-project-name {
+    font-size: clamp(20px, 6vw, 32px) !important; /* beats the inline desktop size */
   }
 }

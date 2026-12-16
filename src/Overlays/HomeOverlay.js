@@ -2,7 +2,30 @@ import React from 'react'
 import { a } from '@react-spring/web'
 import { HeaderMarks } from '../SiteHeader'
 
+// Stacked (phone) layout, as in styles.css
+const STACKED = '(max-aspect-ratio: 8/7)'
+
+// On phones, how far (in the drawing's units) the header marks move down so
+// they sit where Work and Expertise have them. Those pages: header top at
+// 44% of the screen height (48% image area, lifted 4%). Home: 3D view 40%,
+// then this drawing (583 x 720 units) in a box 60% high, scaled by s and
+// centred vertically. Solving for the same screen position gives the shift.
+function headerShift() {
+  if (!window.matchMedia(STACKED).matches) return 0
+  const w = window.innerWidth
+  const h = window.innerHeight
+  const s = Math.min(w / 583, (0.6 * h) / 720)
+  return 360 - (0.26 * h) / s
+}
+
 export default function HomeOverlay() {
+  const [shift, setShift] = React.useState(headerShift)
+  React.useEffect(() => {
+    const update = () => setShift(headerShift())
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [])
+
   // Just a Figma export, the fill is animated
   return (
     <div className="overlay">
@@ -18,7 +41,10 @@ export default function HomeOverlay() {
           fill="#E8B059"
         /> */}
 
-        <HeaderMarks />
+        {/* On phones moved down to where Work and Expertise have it */}
+        <g className="home-header" transform={`translate(0 ${shift})`}>
+          <HeaderMarks />
+        </g>
         <text
           style={{ whiteSpace: 'pre' }}
           fontFamily="Inter"
