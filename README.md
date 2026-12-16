@@ -11,13 +11,13 @@ Visitors move between four sections from the footer:
 
 ## Tech stack
 
-| Area | Library |
-|---|---|
-| Build / dev server | [Vite](https://vitejs.dev) |
-| UI | React 19 |
-| 3D rendering | three.js, @react-three/fiber, @react-three/drei, @react-three/postprocessing |
-| Animation | @react-spring/web, @react-spring/three |
-| Hosting | Vercel |
+| Area               | Library                                                                      |
+| ------------------ | ---------------------------------------------------------------------------- |
+| Build / dev server | [Vite](https://vitejs.dev)                                                   |
+| UI                 | React 19                                                                     |
+| 3D rendering       | three.js, @react-three/fiber, @react-three/drei, @react-three/postprocessing |
+| Animation          | @react-spring/web, @react-spring/three                                       |
+| Hosting            | Vercel                                                                       |
 
 ## Getting started
 
