@@ -94,8 +94,6 @@ const publications = [
   },
 ]
 
-const interests = ['Art', 'Meditation', 'Skating']
-
 // ---- Layout -----------------------------------------------------------------
 
 function Entry({ period, title, org, detail, tasks }) {
@@ -176,14 +174,6 @@ export default function AboutOverlay({ onLogoClick }) {
             <ul className="ab-list">
               {publications.map((p) => (
                 <Entry key={p.title} period={p.year} {...p} />
-              ))}
-            </ul>
-          </Section>
-
-          <Section label="Interests">
-            <ul className="ab-tasks">
-              {interests.map((i) => (
-                <li key={i}>→ {i}</li>
               ))}
             </ul>
           </Section>

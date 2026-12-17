@@ -264,9 +264,14 @@ export function ExpertiseImage({ selectedExpertise, onClick }) {
     return (
       <video
         key={video.src} // re-mounts on every change so the fade-in replays
-        className={
-          video.blend ? 'expertise-image expertise-video-blend' : 'expertise-image'
-        }
+        // expertise-<id>: lets styles.css size one video on its own
+        className={[
+          'expertise-image',
+          `expertise-${selectedExpertise}`,
+          video.blend && 'expertise-video-blend',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         src={video.src}
         autoPlay
         loop

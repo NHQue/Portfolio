@@ -563,7 +563,7 @@ svg {
 
 /* .project-slide in front: beats `.project-slide button { font: inherit }` */
 .project-slide .ps-title-link {
-  font-size: 10px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.1em;
 }
@@ -988,7 +988,8 @@ main.is-about .canvas {
   /* Titles: the text column is the full width here, not half the screen,
      so the desktop sizes (based on 50vw) would come out tiny on a phone */
   /* One size for every title, so "Visualization" (the longest word) fits */
-  .project-slide .page-title {
+  .project-slide .page-title,
+  .about-page:not(.all-projects) .ab-title {
     font-size: min(11vw, calc((100vw - 2 * var(--mobile-pad)) / 7.54));
   }
 
@@ -1066,6 +1067,12 @@ main.is-about .canvas {
     max-height: none;
     object-fit: contain;
     object-position: center;
+  }
+  /* Coding: larger. Its background blends into the page (darken), so it can
+     grow past its box without an edge showing; 1.3 still fits the screen
+     width, the box being the text column's width. */
+  .expertise-image.expertise-coding {
+    scale: 1.3;
   }
   .expertise-frame-title {
     font-size: 11px;

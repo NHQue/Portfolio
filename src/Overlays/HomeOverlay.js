@@ -67,7 +67,7 @@ export default function HomeOverlay() {
           fontWeight="bold"
           letterSpacing="0em"
         >
-          <tspan x={40} y={257.909} children={'The Invocation \u2014'} />
+          <tspan x={40} y={257.909} children={'Beaubourg \u2014'} />
         </text>
         <text
           style={{ whiteSpace: 'pre' }}
@@ -81,16 +81,35 @@ export default function HomeOverlay() {
         <text
           style={{ whiteSpace: 'pre' }}
           fontFamily="Inter"
-          fontSize={48}
+          // 48 for the shorter sentences in the comments below
+          fontSize={36}
           fontWeight="bold"
           letterSpacing="0em"
         >
+          {/* Previous sentence. To bring it back, uncomment these lines and
+              comment out the new ones below.
           <tspan x={40} y={321.909} children="Behold the sign and " />
           <tspan x={40} y={372.909} children="the very Hallowed " />
           <tspan x={40} y={423.909} children="Names of God full of " />
           <tspan x={40} y={474.909} children="power. Obey the " />
           <tspan x={40} y={525.909} children="power of this our " />
           <tspan x={40} y={576.909} children="pentacle;" />
+          Gradually, as we worked, a philosophy for what we were doing emerged. The piece began to absorb in a very visible way what was happening. Its shape was almost a structural diagram of the forces within. 
+          */}
+
+          {/* Previous sentence (at fontSize 48):
+          <tspan x={40} y={321.909} children="Beaubourg is for me " />
+          <tspan x={40} y={372.909} children="the beginning of my " />
+          <tspan x={40} y={423.909} children="real career." />
+          */}
+
+          {/* Split into lines by hand: an SVG does not wrap text */}
+          <tspan x={40} y={312} children="Gradually, as we worked, " />
+          <tspan x={40} y={350} children="a philosophy for what " />
+          <tspan x={40} y={388} children="we were doing emerged. " />
+          <tspan x={40} y={426} children="The piece began to " />
+          <tspan x={40} y={464} children="absorb in a very visible " />
+          <tspan x={40} y={502} children="way what was happening." />
         </text>
         <text
           style={{ whiteSpace: 'pre' }}
@@ -99,7 +118,15 @@ export default function HomeOverlay() {
           fontWeight={500}
           letterSpacing="0em"
         >
-          <tspan x={326} y={640.318} children="An Engineer Imagines" />
+          {/* Was at x={326} y={640.318}. Now just below the sentence, its right
+              end in line with the end of the sentence's last line (textAnchor
+              end: x is where the text ends) */}
+          <tspan
+            x={494}
+            y={548}
+            textAnchor="end"
+            children="An Engineer Imagines"
+          />
         </text>
       </a.svg>
     </div>
