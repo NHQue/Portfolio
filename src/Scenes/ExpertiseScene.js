@@ -18,6 +18,19 @@ const SCREEN_IMAGES = {
 }
 const DEFAULT_IMAGE = SCREEN_IMAGES.structural
 
+// The same animations as videos, shown instead of the GIFs on the Expertise
+// page: about 1.7 MB together instead of about 60 MB. Made from the GIFs with
+// ffmpeg (H.264 MP4).
+// A video cannot be see-through. Where a GIF was, its video is white there,
+// and `blend` lets the page grey show through instead (the CSS class
+// .expertise-video-blend). A grey fill never matched the page exactly: the
+// browser shifts video colours slightly, which showed as a thin frame.
+const SCREEN_VIDEOS = {
+  structural: { src: '/pictures/structural.mp4', blend: true },
+  data_visualization: { src: '/pictures/data_visualization.mp4' }, // solid
+  coding: { src: '/pictures/coding.mp4', blend: true },
+}
+
 const CLICK_TOLERANCE = 5 // px the pointer may move and still count as a click
 
 // Tells a click from a drag (dragging turns the laptop).
@@ -241,6 +254,34 @@ export function ExpertiseImage({ selectedExpertise, onClick }) {
       <FrameSequence
         key={selectedExpertise} // starts at the first frame on every visit
         sequence={sequence}
+        onClick={onClick}
+      />
+    )
+  }
+
+  const video = SCREEN_VIDEOS[selectedExpertise]
+  if (video) {
+    return (
+      <video
+        key={video.src} // re-mounts on every change so the fade-in replays
+        className={
+          video.blend ? 'expertise-image expertise-video-blend' : 'expertise-image'
+        }
+        src={video.src}
+        autoPlay
+        loop
+        muted
+        playsInline // iPhone: play in the page, not full screen
+        preload="auto"
+        disablePictureInPicture
+        // Plays on its own like a GIF only while muted. React sets `muted`
+        // as a property, which iPhone Safari does not always see in time, so
+        // set it again here and start playing.
+        ref={(el) => {
+          if (!el) return
+          el.muted = true
+          el.play?.().catch(() => {})
+        }}
         onClick={onClick}
       />
     )

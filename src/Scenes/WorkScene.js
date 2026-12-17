@@ -26,6 +26,7 @@ const MODEL_ORDER = [
   'SVEFFSSchwandorf',
   'Supersonic',
   'OfficeBuilding',
+  'SummerSchool_THN-Pavillon',
   'Loewensaal',
   'KuwaitInternationalAirport',
   'ProArbeitDietzenbach',

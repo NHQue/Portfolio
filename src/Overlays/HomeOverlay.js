@@ -56,7 +56,7 @@ export default function HomeOverlay() {
           <tspan
             x={40}
             y={188.318}
-            children="NIKLAS HASCHKE - PORTFOLIO WEBSITE"
+            children="PORTFOLIO WEBSITE - NIKLAS HASCHKE"
           />
         </text>
         <text

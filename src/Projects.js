@@ -356,7 +356,7 @@ const projects = {
     tasks: ['Structural analysis', 'Coordination of the students'],
     company: 'TR',
   },
-  SummerSchoolTHNPavillon: {
+  'SummerSchool_THN-Pavillon': {
     name: 'Summer School THN - Pavillon',
     location: 'Bad Windsheim',
     year: 2026,

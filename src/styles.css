@@ -385,6 +385,14 @@ svg {
   animation: ps-in 0.45s ease both;
 }
 
+/* Expertise videos made from see-through GIFs: white where the GIF was
+   see-through. "darken" keeps the darker of video and page in each colour
+   channel, so the white turns into the page grey exactly, with no edge, and
+   the drawing (all darker than the page) stays as it is. */
+.expertise-video-blend {
+  mix-blend-mode: darken;
+}
+
 /* Title of the frame being shown (image sequences in ExpertiseScene.js),
    below the picture, starting where its content starts (titleInset) */
 .expertise-frame-title {
