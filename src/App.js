@@ -52,10 +52,13 @@ export default function App() {
   // { prev, next } set by WorkScene, used by the panel's arrow buttons
   const carouselNav = React.useRef(null)
 
-  // The About section has no 3D scene, only a lighter background
-  React.useEffect(() => {
-    if (activeSection === 'About') set({ background: '#e0e0e0' })
-  }, [activeSection, set])
+  // About used a darker background (#e0e0e0). Switched off: iPhone Safari
+  // keeps the colour it started with (#f0f0f0) behind the status bar and
+  // toolbar, which showed as strips at the top and bottom of About. About now
+  // has the same background as Work and Expertise.
+  // React.useEffect(() => {
+  //   if (activeSection === 'About') set({ background: '#e0e0e0' })
+  // }, [activeSection, set])
 
   // The page and the phone browser's bars (status bar, toolbars) take the
   // same background as the app, so no white shows around it

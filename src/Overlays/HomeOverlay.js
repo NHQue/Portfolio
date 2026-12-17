@@ -53,7 +53,11 @@ export default function HomeOverlay() {
           letterSpacing="0em"
         >
           {/* <tspan x={40} y={175.318} children="PORTFOLIO " /> */}
-          <tspan x={40} y={188.318} children="PORTFOLIO - NIKLAS HASCHKE" />
+          <tspan
+            x={40}
+            y={188.318}
+            children="NIKLAS HASCHKE - PORTFOLIO WEBSITE"
+          />
         </text>
         <text
           fill="#E8B059"

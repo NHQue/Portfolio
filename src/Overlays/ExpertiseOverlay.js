@@ -16,16 +16,16 @@ export const expertise = [
       'Algorithmic approaches to accurate modeling and rule-based design.',
   },
   {
-    id: 'data_visualization',
-    title: 'Data Visualization',
-    tools: ['Grasshopper', 'Python', 'FE-Postprocessing'],
-    details: 'Transforming complex data into interactive visualizations.',
-  },
-  {
     id: 'coding',
     title: 'Coding',
     tools: ['Grasshopper', 'React', 'Three.js', 'C#', 'Python'],
     details: 'Building tools for AEC workflows.',
+  },
+  {
+    id: 'data_visualization',
+    title: 'Data Visualization',
+    tools: ['Grasshopper', 'Python', 'FE-Postprocessing'],
+    details: 'Transforming complex data into interactive visualizations.',
   },
 ]
 

@@ -14,7 +14,7 @@ const SCREEN_IMAGES = {
   structural: '/pictures/structural.gif',
   parametric: '/pictures/parametric.gif',
   data_visualization: '/pictures/data_visualization.gif',
-  coding: '/pictures/coding.png',
+  coding: '/pictures/coding.gif',
 }
 const DEFAULT_IMAGE = SCREEN_IMAGES.structural
 
@@ -106,9 +106,10 @@ function Laptop({ screenUrl, onClick }) {
 // instead of a GIF (a page cannot tell which frame a GIF shows, so titles
 // could not follow it). Frames are public/pictures/<folder>/01.webp, 02.webp, …
 // one per title, made from the GIF of the same name.
+// (Structural shows public/pictures/structural.gif without titles.)
 const FRAME_SEQUENCES = {
-  structural: {
-    folder: '/pictures/structural',
+  parametric: {
+    folder: '/pictures/parametric',
     frameMs: 1000, // how long each frame shows, as in the GIF
     // Where the title starts: share of the image width from its left edge.
     // 0.119 = the bridge's left end (the image has empty space around it).
@@ -190,7 +191,10 @@ function FrameSequence({ sequence, onClick }) {
   // Next frame every frameMs, from the first again after the last
   useEffect(() => {
     if (!ready) return
-    const id = setInterval(() => setIndex((i) => (i + 1) % titles.length), frameMs)
+    const id = setInterval(
+      () => setIndex((i) => (i + 1) % titles.length),
+      frameMs,
+    )
     return () => clearInterval(id)
   }, [ready, frameMs, titles.length])
 

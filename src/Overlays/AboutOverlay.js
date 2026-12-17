@@ -7,7 +7,7 @@ const experience = [
   {
     period: '04 2024 – today',
     title: 'Structural Engineer',
-    org: 'TRAGRAUM Ingenieure mbB, Nürnberg',
+    org: 'TRAGRAUM Ingenieure PartmbB, Nürnberg',
     tasks: ['Structural analysis (LP1–LP4)'],
   },
   {
@@ -34,13 +34,13 @@ const experience = [
   {
     period: '10 2019 – 03 2020',
     title: 'Structural Engineer',
-    org: 'TRAGRAUM Ingenieure mbB, Nürnberg',
+    org: 'TRAGRAUM Ingenieure PartmbB, Nürnberg',
     tasks: ['Structural analysis (LP1–LP4)'],
   },
   {
     period: '03 2019 – 09 2019',
     title: 'Engineering Working Student',
-    org: 'TRAGRAUM Ingenieure mbB, Bamberg',
+    org: 'TRAGRAUM Ingenieure PartmbB, Bamberg',
     tasks: ['Structural analysis (LP1–LP4)'],
   },
   {

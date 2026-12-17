@@ -378,17 +378,6 @@ const projects = {
     tasks: ['Structural analysis (LP4 - LP5)'],
     company: 'TR',
   },
-  E14Hamburg: {
-    name: 'E14 Hamburg',
-    location: 'Hamburg',
-    year: 2026,
-    architect: 'CARSTEN ROTH ARCHITEKT, Hamburg',
-    structure: 'Concrete, Timber',
-    keywords: [],
-    role: 'Project Engineer',
-    tasks: ['Structural analysis (LP4 - LP5)'],
-    company: 'TR',
-  },
   ZenbuKokoMeditationPlatform: {
     name: 'Zenbu Koko Meditation Platform',
     location: 'Genf',
