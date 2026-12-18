@@ -418,7 +418,9 @@ svg {
 @media not all and (max-aspect-ratio: 8/7) {
   .expertise-image {
     /* Images ignore right/bottom when sized auto: give the size directly */
-    top: 28.5%; /* just below the title */
+    /* Up from 28.5% (just below the title), so the frame title under the
+       image clears the dot wheel */
+    top: 24%;
     left: -19%; /* into the left half, under the end of the title */
     width: 104%; /* ends about 15% in from the right edge */
     height: 57%; /* leaves room below for the frame title, above the footer */
@@ -486,6 +488,94 @@ svg {
 .ps-nav button {
   font-size: 16px;
   padding: 0 2px;
+}
+
+/* Arrows (CarouselNav.js): replaced by the dot wheel on every screen. To
+   bring them back, set this to display: contents (phones: see the stacked
+   layout below) and hide .carousel-wheel. */
+.ps-nav-arrows {
+  display: none;
+}
+
+/* Dot wheel (CarouselWheel.js): a row of dots near the bottom of the 3D
+   view, scrolled or swiped sideways. Shows about 9 dots and fades out at
+   both ends. The dot in the middle is the one shown. */
+.carousel-wheel {
+  --wheel-step: 56px; /* as STEP in CarouselWheel.js */
+  /* In vw, not %: the spacers below use this too, and a % there would mean
+     their own box instead of the screen. About 5 dots wide (phones: 9,
+     see the stacked layout below); 40vw: inside the 3D half. */
+  --wheel-w: min(calc(5 * var(--wheel-step)), 40vw);
+  /* Height of the row, dot and ring: 80% of the phone sizes (44 / 10 / 30,
+     set in the stacked layout below) */
+  --wheel-h: 35px;
+  --wheel-dot: 8px;
+  --wheel-ring: 24px;
+  display: flex;
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: clamp(16px, 8%, 120px); /* as far from the bottom as the counter from the top */
+  z-index: 2;
+  width: var(--wheel-w);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 25%,
+    #000 75%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 25%,
+    #000 75%,
+    transparent
+  );
+}
+.carousel-wheel::-webkit-scrollbar {
+  display: none;
+}
+/* Space before the first and after the last dot, so both can reach the
+   middle */
+.carousel-wheel::before,
+.carousel-wheel::after {
+  content: '';
+  flex: 0 0 calc(var(--wheel-w) / 2 - var(--wheel-step) / 2);
+}
+.wheel-dot {
+  position: relative;
+  flex: 0 0 var(--wheel-step);
+  height: var(--wheel-h);
+  padding: 0;
+  border: none;
+  background: none;
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+.wheel-dot::before,
+.wheel-dot.is-active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+.wheel-dot::before {
+  width: var(--wheel-dot);
+  height: var(--wheel-dot);
+  background: #6a6a6a;
+}
+/* The one shown: ringed */
+.wheel-dot.is-active::after {
+  width: var(--wheel-ring);
+  height: var(--wheel-ring);
+  border: 2px solid #6a6a6a;
 }
 
 /* Counter and arrows of Work and Expertise, centred above the model or
@@ -754,6 +844,45 @@ main.is-about .canvas {
   gap: 16px;
 }
 
+/* Positions with an employer logo: date, round logo, then the text */
+.ab-entry.has-logo {
+  grid-template-columns: 150px 44px minmax(0, 1fr);
+}
+
+.ab-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* The whole logo inside the circle (on its own background colour, set in
+   AboutOverlay.js). The 15% margin keeps the corners of a square logo, and
+   of wide ones up to about 2.4 : 1, inside the round edge. */
+.ab-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 15%;
+  display: block;
+}
+
+/* Stand-in until the logo image exists: the initials on a dark circle */
+.ab-logo-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: #202020;
+  color: #f0f0f0;
+  font-family: var(--font-family-inter);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
 .ab-period {
   font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
     monospace;
@@ -877,6 +1006,19 @@ main.is-about .canvas {
   .ab-entry {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
+  }
+  /* With a logo: the logo left of the date and the text */
+  .ab-entry.has-logo {
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  .ab-entry.has-logo .ab-logo {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .ab-entry.has-logo .ab-period,
+  .ab-entry.has-logo .ab-entry-body {
+    grid-column: 2;
   }
 }
 
@@ -1013,40 +1155,77 @@ main.is-about .canvas {
     margin-bottom: 0;
   }
   .overlay.project-slide {
-    padding-bottom: calc(clamp(68px, 10vw, 88px) + 32px);
+    padding-bottom: calc(clamp(68px, 10vw, 88px) + 16px);
   }
-  /* Work: the project details, same sizes as the Expertise tools */
+  /* Work: the project details, small and compact, so the 3D view above can
+     take most of the screen */
   .project-slide .ps-details {
     max-width: none;
-    column-gap: 24px;
-    row-gap: 8px;
+    column-gap: 16px;
+    row-gap: 3px;
   }
   .project-slide .ps-details dt {
-    font-size: clamp(13px, 2.8vw, 17px);
+    font-size: 10px;
   }
   .project-slide .ps-details dd {
-    font-size: clamp(15px, 3.4vw, 20px);
+    font-size: 13px;
   }
 
-  /* Counter and arrows: big enough to read and tap */
+  /* Counter small and centred at the top. The arrows are replaced by the
+     dot wheel; to bring them back, show .ps-nav-arrows again (display:
+     flex; gap: 40px) and hide .carousel-wheel. */
   .carousel-nav {
-    top: 12px;
+    top: 4svh;
   }
   .carousel-nav .ps-nav {
-    font-size: 14px;
-    gap: 6px;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+  }
+  .carousel-nav .ps-nav-arrows {
+    display: none;
   }
   .carousel-nav button {
-    font-size: 26px;
-    padding: 6px 10px;
+    font-size: 40px;
+    line-height: 1;
+    padding: 4px 12px; /* larger tap area */
+  }
+
+  /* Dot wheel (styles above): the full width, and above the header, which
+     is lifted 4svh into the 3D view */
+  .carousel-wheel {
+    --wheel-w: min(
+      calc(9 * var(--wheel-step)),
+      calc(100vw - 2 * var(--mobile-pad))
+    );
+    --wheel-h: 44px; /* a comfortable finger target */
+    --wheel-dot: 10px;
+    --wheel-ring: 30px;
+    bottom: calc(4svh + 16px);
   }
 
   /* Work and Expertise: the 3D view / image area has the same fixed height
      on both, so the header below it lands at the same place on both. The
      text panel takes the rest. Only if the text needs more room (small
-     phones) does the 3D view give some up, so nothing has to scroll. */
+     phones) does the 3D view give some up, so nothing has to scroll.
+     Home has the same 3D view height (below). */
+  main:has(.home-overlay) .canvas {
+    flex: 0 0 62svh;
+    height: auto;
+  }
+  /* Home's drawing: the 38% below the 3D view. HomeOverlay.js fits the
+     drawing into it (header where Work has it, text scaled to fit); the
+     header is lifted into the 3D view, so it may draw past the box's top. */
+  .home-overlay {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .home-overlay svg {
+    height: 38svh;
+    overflow: visible;
+  }
   main:has(.project-slide) .canvas {
-    flex: 0 1 48svh;
+    flex: 0 1 62svh;
     height: auto;
     min-height: 30svh;
   }
@@ -1056,12 +1235,12 @@ main.is-about .canvas {
   /* The image fills the area between the counter and the caption, as wide
      as the text column, shown whole and centred in it (object-fit: contain) */
   .expertise-image {
-    top: 72px; /* below the counter */
+    top: calc(4svh + 28px); /* below the counter */
     left: var(--mobile-pad);
     width: calc(100% - 2 * var(--mobile-pad));
-    /* Room below for the caption, above the header that is lifted into
-       the bottom of the 3D view (--mobile-header-lift) */
-    height: calc(100% - 72px - 4svh - 48px);
+    /* Room below for the caption and the dot wheel, above the header that
+       is lifted into the bottom of the 3D view (--mobile-header-lift) */
+    height: calc(100% - 4svh - 28px - 4svh - 92px);
     translate: none;
     max-width: none;
     max-height: none;
@@ -1078,7 +1257,141 @@ main.is-about .canvas {
     font-size: 11px;
   }
   .project-slide .ps-project-name {
-    font-size: clamp(20px, 6vw, 32px) !important; /* beats the inline desktop size */
+    font-size: clamp(17px, 4.6vw, 22px) !important; /* beats the inline desktop size */
+    margin-bottom: 0.35em;
+  }
+
+  /* ---- About, built like Work and Expertise (AboutStacked in
+     AboutOverlay.js): the top 62% shows one CV section as a card, chosen
+     with the dot wheel; below it the header, title and portrait. */
+  .about-stacked {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .ab-stage {
+    position: relative; /* for the card and the wheel */
+    flex: 0 0 62svh;
+  }
+  /* The section: as wide as the text column, from below the counter down
+     to the wheel; scrolls if it is longer, fading out at the bottom */
+  .ab-card {
+    position: absolute;
+    top: calc(4svh + 28px);
+    bottom: calc(4svh + 72px);
+    left: var(--mobile-pad);
+    right: var(--mobile-pad);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    padding-bottom: 40px;
+    animation: ps-in 0.45s ease both;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - 56px),
+      transparent
+    );
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+  }
+  .ab-card::-webkit-scrollbar {
+    display: none;
+  }
+  .ab-card .ps-chip {
+    display: inline-block;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  /* Entries as in a CV list: logo left; title, employer, then the dates;
+     a thin line between them */
+  .ab-card .ab-list {
+    gap: 0;
+  }
+  .ab-card .ab-entry {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'body'
+      'period';
+    gap: 4px 18px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(32, 32, 32, 0.15);
+  }
+  .ab-card .ab-entry:last-child {
+    border-bottom: none;
+  }
+  .ab-card .ab-entry.has-logo {
+    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-areas:
+      'logo body'
+      'logo period';
+  }
+  .ab-card .ab-logo {
+    grid-area: logo;
+    width: 52px;
+    height: 52px;
+  }
+  .ab-card .ab-logo-initials {
+    font-size: 16px;
+  }
+  .ab-card .ab-entry-body {
+    grid-area: body;
+  }
+  .ab-card .ab-period {
+    grid-area: period;
+    font-size: 12px;
+  }
+  .ab-card .ab-entry-title {
+    font-size: 20px;
+  }
+  .ab-card .ab-org {
+    font-size: 16px;
+  }
+  .ab-card .ab-tasks {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+
+  /* Below the card: the header where Work and Expertise have it (lifted
+     4svh into the top part), the title and lead, then the portrait */
+  .ab-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 20px var(--mobile-pad) calc(clamp(68px, 10vw, 88px) + 16px);
+  }
+  .about-stacked .ab-panel .site-header {
+    order: -1; /* the stacked-layout svg rule says order: 2 */
+    width: calc(583 * var(--home-s));
+    max-width: none;
+    margin: calc(-20px - 4svh) 0 0 calc(-40 * var(--home-s));
+    position: relative;
+    z-index: 3;
+  }
+  .about-stacked .ab-header {
+    flex-direction: row;
+    align-items: flex-start;
+    margin: 8px 0 0;
+    gap: 24px;
+  }
+  .about-stacked .ps-lead {
+    font-size: 22px;
+  }
+  /* Portrait under the title, on the left, as big as the room above the
+     footer allows: the box fills that room, the photo is fitted into it
+     whole (contain) and sits at its top left */
+  .about-stacked .ab-portrait {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    margin-top: 3svh;
+    object-fit: contain;
+    object-position: left top;
   }
 }
 
@@ -1086,18 +1399,18 @@ main.is-about .canvas {
    clear of the footer without the page scrolling */
 @media only screen and (max-aspect-ratio: 8/7) and (max-height: 740px) {
   .project-slide .ps-details {
-    row-gap: 2px;
+    row-gap: 1px;
   }
   .project-slide .ps-details dt {
-    font-size: 11px;
+    font-size: 9px;
   }
   .project-slide .ps-details dd {
-    font-size: 13px;
+    font-size: 12px;
   }
   .project-slide .ps-project-name {
-    font-size: 20px !important;
+    font-size: 16px !important;
   }
   .overlay.project-slide {
-    padding-bottom: calc(clamp(68px, 10vw, 88px) + 12px);
+    padding-bottom: calc(clamp(68px, 10vw, 88px) + 8px);
   }
 }

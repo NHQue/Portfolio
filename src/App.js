@@ -16,6 +16,7 @@ import ExpertiseScene, { ExpertiseImage } from './Scenes/ExpertiseScene'
 
 import Footer from './Footer'
 import CarouselNav from './CarouselNav'
+import CarouselWheel from './CarouselWheel'
 
 export default function App() {
   const [activeSection, setActiveSection] = React.useState(null)
@@ -140,24 +141,41 @@ export default function App() {
           />
         )}
 
-        {/* Counter and arrows, above the model / image */}
+        {/* Counter above the model / image, dot wheel below it. The arrows
+            in CarouselNav are hidden (styles.css, .ps-nav-arrows). */}
         {activeSection === 'Work' && activeSlide && (
-          <CarouselNav
-            index={activeSlide.index}
-            total={activeSlide.total}
-            onPrev={() => carouselNav.current?.prev()}
-            onNext={() => carouselNav.current?.next()}
-            label="project"
-          />
+          <>
+            <CarouselNav
+              index={activeSlide.index}
+              total={activeSlide.total}
+              onPrev={() => carouselNav.current?.prev()}
+              onNext={() => carouselNav.current?.next()}
+              label="project"
+            />
+            <CarouselWheel
+              index={activeSlide.index}
+              total={activeSlide.total}
+              onSelect={(i) => carouselNav.current?.goTo(i)}
+              label="Project"
+            />
+          </>
         )}
         {activeSection === 'Expertise' && (
-          <CarouselNav
-            index={expertiseIndex}
-            total={expertise.length}
-            onPrev={prevExpertise}
-            onNext={nextExpertise}
-            label="expertise"
-          />
+          <>
+            <CarouselNav
+              index={expertiseIndex}
+              total={expertise.length}
+              onPrev={prevExpertise}
+              onNext={nextExpertise}
+              label="expertise"
+            />
+            <CarouselWheel
+              index={expertiseIndex}
+              total={expertise.length}
+              onSelect={setExpertiseIndex}
+              label="Expertise"
+            />
+          </>
         )}
       </div>
 

@@ -61,6 +61,14 @@ function orderModels(children) {
 const SPACING = 0.75 // distance between models: one model per view
 const FILL = 0.8 // share of the visible width/height a model may take up
 const FILL_PORTRAIT = 1.0 // the same on tall (phone) screens
+// Phones (stacked layout, as in styles.css): models fitted by their
+// footprint to the screen width instead of by their 3D diagonal, so they
+// come out larger. Footprint diagonal: the widest a model can get however it
+// is turned (the models sit turned in the file, so their x size is not their
+// width on screen). 1.1 let the longest models touch the screen edges.
+const STACKED = '(max-aspect-ratio: 8/7)'
+const FILL_STACKED_WIDTH = 1.0 // share of the screen width, for the footprint diagonal
+const FILL_STACKED_HEIGHT = 0.68 // share of the 3D view's height (room for the arrows)
 const SIDE_SCALE = 0.55 // neighbours shrink while they slide out
 // Ground shadow, in two layers: a tight dark one where the model touches the
 // ground, and a wide soft one for the whole model. Sizes are multiples of the
@@ -89,6 +97,14 @@ const CAM_DIST = Math.hypot(
   CAM_POS[1] - LOOK_AT[1],
   CAM_POS[2] - LOOK_AT[2],
 )
+// How far the camera looks down
+const CAM_PITCH = Math.atan2(CAM_POS[1] - LOOK_AT[1], CAM_POS[2] - LOOK_AT[2])
+
+// What the camera sees at the model's distance (world units)
+function visibleSize(aspect) {
+  const height = 2 * CAM_DIST * Math.tan(THREE.MathUtils.degToRad(CAM_FOV / 2))
+  return { width: height * aspect, height }
+}
 
 // How big a model may be, from what the camera sees at the model's distance.
 // The canvas is often tall and narrow (it shares the screen with the text),
@@ -107,13 +123,27 @@ function fitSpan(aspect) {
 // shape: shift each model's centre onto the pivot, and scale it so its 3D
 // diagonal fits the view. The diagonal is the same from every angle, so the
 // model stays inside the view however it is turned.
-function computeFit(child, span) {
+function computeFit(child, span, stackedView) {
   const box = modelBounds(child)
   if (box.isEmpty())
     return { offset: [0, 0, 0], scale: 1, halfHeight: 0, footprint: 0 }
   const size = box.getSize(new THREE.Vector3())
   const center = box.getCenter(new THREE.Vector3())
-  const scale = span / Math.max(size.length(), 1e-6)
+  let scale = span / Math.max(size.length(), 1e-6)
+  if (stackedView) {
+    // Phones: as wide as the screen allows, and as high as the view allows.
+    // The camera looks down a little (CAM_PITCH), so the height on screen is
+    // the model's height plus some of its depth.
+    const footprint = Math.max(Math.hypot(size.x, size.z), 1e-6)
+    const screenHeight = Math.max(
+      size.y * Math.cos(CAM_PITCH) + footprint * Math.sin(CAM_PITCH),
+      1e-6,
+    )
+    scale = Math.min(
+      (FILL_STACKED_WIDTH * stackedView.width) / footprint,
+      (FILL_STACKED_HEIGHT * stackedView.height) / screenHeight,
+    )
+  }
   return {
     offset: center.negate().toArray(),
     scale,
@@ -253,13 +283,25 @@ export default function WorkScene({ onActiveChange, navRef }) {
   // Refit when the canvas changes shape (window resize, phone rotation)
   const aspect = size.width / Math.max(size.height, 1)
   const span = fitSpan(aspect)
+  // Phones: fitted to the screen width (see FILL_STACKED_WIDTH). Checked on
+  // every render; a resize re-renders, as `size` changes.
+  const stacked = window.matchMedia(STACKED).matches
+  const view = visibleSize(aspect)
+  const stackedView = stacked ? view : null
   const fits = useMemo(
-    () => models.map((m) => computeFit(m, span)),
-    [models, span],
+    () => models.map((m) => computeFit(m, span, stackedView)),
+    // aspect too: on phones the fit follows the view's shape, which `span`
+    // does not always change with (it stays the same for wide views)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [models, span, stacked, aspect],
   )
+  // The light's shadow area has to cover the (larger) models on phones too
+  const lightSpan = stacked ? Math.max(view.width, view.height) : span
   const prev = () => setIndex((i) => Math.max(0, i - 1))
   const next = () => setIndex((i) => Math.min(count - 1, i + 1))
   const nextWrapping = () => setIndex((i) => (i + 1) % count)
+  // Straight to one model (the dot wheel on phones)
+  const goTo = (i) => setIndex(Math.max(0, Math.min(count - 1, i)))
 
   // Pointer state shared with the active slide
   const input = useRef({
@@ -294,9 +336,9 @@ export default function WorkScene({ onActiveChange, navRef }) {
   // Clear the panel when leaving the scene
   useEffect(() => () => onActiveChange && onActiveChange(null), []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Let the panel's arrow buttons drive the carousel
+  // Let the arrow buttons and the dot wheel drive the carousel
   useEffect(() => {
-    if (navRef) navRef.current = { prev, next }
+    if (navRef) navRef.current = { prev, next, goTo }
   }, [navRef, count]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The track slides so the active model sits at x = 0
@@ -405,7 +447,7 @@ export default function WorkScene({ onActiveChange, navRef }) {
 
       <ambientLight intensity={0.3} />
       <pointLight ref={light} position-z={-15} intensity={1} color="#F8C069" />
-      <KeyLight span={span} />
+      <KeyLight span={lightSpan} />
 
       <Suspense fallback={null}>
         <a.group position-x={trackX}>

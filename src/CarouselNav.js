@@ -9,19 +9,27 @@ export default function CarouselNav({ index, total, onPrev, onNext, label = 'ite
   return (
     <div className="carousel-nav ps-bar">
       <div className="ps-nav">
-        <span>
+        <span className="ps-nav-count">
           {pad(index + 1)} / {pad(total)}
         </span>
-        <button aria-label={`Previous ${label}`} onClick={onPrev} disabled={index === 0}>
-          ←
-        </button>
-        <button
-          aria-label={`Next ${label}`}
-          onClick={onNext}
-          disabled={index === total - 1}
-        >
-          →
-        </button>
+        {/* Arrows grouped: on phones they sit in a row under the counter.
+            Elsewhere the group does not change the layout (styles.css). */}
+        <span className="ps-nav-arrows">
+          <button
+            aria-label={`Previous ${label}`}
+            onClick={onPrev}
+            disabled={index === 0}
+          >
+            ←
+          </button>
+          <button
+            aria-label={`Next ${label}`}
+            onClick={onNext}
+            disabled={index === total - 1}
+          >
+            →
+          </button>
+        </span>
       </div>
     </div>
   )
