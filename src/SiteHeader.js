@@ -50,7 +50,7 @@ export function HeaderMarks({ onLogoClick }) {
         fontWeight="bold"
         letterSpacing="-.02em"
       >
-        <tspan x={328} y={46.182} children="08/03/26" />
+        <tspan x={328} y={46.182} children="18/12/26" />
       </text>
       <text
         style={{ whiteSpace: 'pre' }}

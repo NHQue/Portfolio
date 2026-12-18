@@ -48,7 +48,7 @@ const experience = [
     title: 'Structural Engineer',
     org: 'TRAGRAUM Ingenieure PartmbB, Nürnberg',
     logo: LOGOS.tragraum,
-    tasks: ['Structural analysis (LP1–LP4)'],
+    tasks: ['Structural analysis (LP1–LP5)'],
   },
   {
     period: '01 2023 – 03 2024',
@@ -122,21 +122,39 @@ const education = [
 ]
 
 const awards = [
-  { year: '2023', title: 'Auf IT gebaut Award', logo: LOGOS.aufItGebaut },
+  {
+    year: '2023',
+    title: 'Auf IT gebaut Award',
+    rank: '1st',
+    org: 'RKW Kompetenzzentrum',
+    logo: LOGOS.aufItGebaut,
+  },
   {
     year: '2022',
     title: 'Building Outside the Box Award',
+    rank: '2nd',
     org: 'Bayerische Ingenieurkammer Bau',
     logo: LOGOS.outsideTheBox,
   },
-  { year: '2021', title: 'Joachim Kurbasik Award', logo: LOGOS.kurbasik },
+  {
+    year: '2021',
+    title: 'Joachim Kurbasik Award',
+    rank: '1st',
+    org: 'University of Applied Sciences Coburg',
+    logo: LOGOS.kurbasik,
+  },
   {
     year: '2019',
     title: 'Golden medal for special achievements',
     org: 'University of Applied Sciences Coburg',
     logo: LOGOS.coburg,
   },
-  { year: '2018', title: 'Deutschland Stipendium', logo: LOGOS.stipendium },
+  {
+    year: '2018',
+    title: 'Deutschland Stipendium',
+    org: 'Bundesministerium für Forschung, Technologie und Raumfahrt',
+    logo: LOGOS.stipendium,
+  },
 ]
 
 const publications = [
@@ -182,13 +200,16 @@ function OrgLogo({ src, initials, name, bg, pad }) {
   )
 }
 
-function Entry({ period, title, org, detail, tasks, logo }) {
+function Entry({ period, title, rank, org, detail, tasks, logo }) {
   return (
     <li className={logo ? 'ab-entry has-logo' : 'ab-entry'}>
       <span className="ab-period">{period}</span>
       {logo && <OrgLogo {...logo} />}
       <div className="ab-entry-body">
-        <p className="ab-entry-title">{title}</p>
+        <p className="ab-entry-title">
+          {title}
+          {rank && <span className="ab-org ab-rank"> – {rank}</span>}
+        </p>
         {org && <p className="ab-org">{org}</p>}
         {detail && <p className="ab-org">{detail}</p>}
         {tasks?.length > 0 && (
@@ -297,7 +318,11 @@ function AboutStacked({ onLogoClick }) {
         <header className="ab-header">
           <div>
             <h1 className="ab-title">About</h1>
-            <p className="ps-lead">Structural engineer and developer.</p>
+            <p className="ps-lead">
+              Structural Engineer |
+              <br />
+              Computational Designer | Developer
+            </p>
           </div>
         </header>
         {/* Below the title, filling the room above the footer */}
@@ -317,7 +342,11 @@ export default function AboutOverlay({ onLogoClick }) {
       <header className="ab-header">
         <div>
           <h1 className="ab-title">About</h1>
-          <p className="ps-lead">Structural engineer and developer.</p>
+          <p className="ps-lead">
+            Structural Engineer |
+            <br />
+            Computational Designer | Developer
+          </p>
         </div>
         <Portrait />
       </header>

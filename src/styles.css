@@ -400,8 +400,8 @@ svg {
   z-index: 1;
   margin-top: 4px;
   max-width: 90%;
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
-    monospace;
+  font-family:
+    'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: clamp(10px, 0.7vw, 12px);
   color: rgba(32, 32, 32, 0.3); /* 70% see-through */
   pointer-events: none;
@@ -515,7 +515,11 @@ svg {
   position: absolute;
   left: 50%;
   translate: -50% 0;
-  bottom: clamp(16px, 8%, 120px); /* as far from the bottom as the counter from the top */
+  bottom: clamp(
+    16px,
+    8%,
+    120px
+  ); /* as far from the bottom as the counter from the top */
   z-index: 2;
   width: var(--wheel-w);
   overflow-x: auto;
@@ -694,8 +698,8 @@ svg {
 }
 
 .ps-details dt {
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
-    monospace;
+  font-family:
+    'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px;
   opacity: 0.5;
 }
@@ -725,8 +729,8 @@ svg {
 
 .ps-lists ul {
   list-style: none;
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
-    monospace;
+  font-family:
+    'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -884,8 +888,8 @@ main.is-about .canvas {
 }
 
 .ab-period {
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
-    monospace;
+  font-family:
+    'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 13px;
   line-height: 1.6;
   opacity: 0.6;
@@ -905,11 +909,18 @@ main.is-about .canvas {
   opacity: 0.75;
 }
 
+/* Award ranking after the title, styled like the organization */
+.ab-rank {
+  font-weight: 400;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
 .ab-tasks {
   list-style: none;
   margin-top: 6px;
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
-    monospace;
+  font-family:
+    'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -969,8 +980,8 @@ main.is-about .canvas {
 }
 
 .ap-role {
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
-    monospace;
+  font-family:
+    'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
   opacity: 0.6;
   text-align: right;
@@ -1257,7 +1268,11 @@ main.is-about .canvas {
     font-size: 11px;
   }
   .project-slide .ps-project-name {
-    font-size: clamp(17px, 4.6vw, 22px) !important; /* beats the inline desktop size */
+    font-size: clamp(
+      17px,
+      4.6vw,
+      22px
+    ) !important; /* beats the inline desktop size */
     margin-bottom: 0.35em;
   }
 
@@ -1282,7 +1297,7 @@ main.is-about .canvas {
   .ab-card {
     position: absolute;
     top: calc(4svh + 28px);
-    bottom: calc(4svh + 72px);
+    bottom: calc(4svh + 150px); /* clear gap above the dot wheel */
     left: var(--mobile-pad);
     right: var(--mobile-pad);
     overflow-y: auto;
