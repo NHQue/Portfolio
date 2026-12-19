@@ -200,6 +200,16 @@ const FRAME_SEQUENCES = {
 const pad = (n) => String(n).padStart(2, '0')
 const frameUrl = (folder, i) => `${folder}/${pad(i + 1)}.webp`
 
+// Every video and frame the Expertise page shows, so they can be loaded
+// ahead while Home is open (PreloadMedia in Loading.js)
+export function expertiseMediaUrls() {
+  const videos = Object.values(SCREEN_VIDEOS).map((v) => v.src)
+  const frames = Object.values(FRAME_SEQUENCES).flatMap(({ folder, titles }) =>
+    titles.map((_, i) => frameUrl(folder, i)),
+  )
+  return [...videos, ...frames]
+}
+
 // Where the picture itself is drawn: the image box can be larger than the
 // picture (object-fit: contain), so work it out from the picture's
 // proportions. Relative to the image's parent, in px. Leaves out the

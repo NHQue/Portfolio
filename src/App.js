@@ -12,12 +12,19 @@ import AboutOverlay from './Overlays/AboutOverlay'
 
 import HomeScene from './Scenes/HomeScene'
 import WorkScene from './Scenes/WorkScene'
-import ExpertiseScene, { ExpertiseImage } from './Scenes/ExpertiseScene'
+import ExpertiseScene, {
+  ExpertiseImage,
+  expertiseMediaUrls,
+} from './Scenes/ExpertiseScene'
 
 import Footer from './Footer'
 import CarouselNav from './CarouselNav'
 import CarouselWheel from './CarouselWheel'
 import { SwipeHint, HomeHint } from './Hints'
+import { LoadHint, PreloadMedia } from './Loading'
+
+// Loaded ahead while Home is open (PreloadMedia)
+const EXPERTISE_MEDIA = expertiseMediaUrls()
 
 // In the mobile view, scrolling (a swipe, or the mouse wheel) changes section
 // in this order; on larger screens it does not. All Projects is a sub page of
@@ -325,6 +332,9 @@ export default function App() {
           />
         )}
 
+        {/* Work opened before its models have arrived */}
+        {activeSection === 'Work' && !activeSlide && <LoadHint />}
+
         {/* Counter above the model / image, dot wheel below it. The arrows
             in CarouselNav are hidden (styles.css, .ps-nav-arrows). */}
         {activeSection === 'Work' && activeSlide && (
@@ -401,6 +411,8 @@ export default function App() {
       {activeSection === 'About' && (
         <AboutOverlay onLogoClick={() => setActiveSection(null)} />
       )}
+
+      <PreloadMedia urls={EXPERTISE_MEDIA} />
 
       <Footer
         onNavigate={setActiveSection}

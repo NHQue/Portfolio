@@ -75,6 +75,12 @@ svg {
   --font-family-italiana: 'Italiana', sans-serif;
   --font-family-inter: 'Inter', sans-serif;
   --text-black: rgba(0, 0, 0, 1);
+  /* The two tones for text: ink for what is read, muted for what labels it
+     (dates, roles, captions, hints). No other greys. */
+  --ink: #202020;
+  --muted: rgba(32, 32, 32, 0.5);
+  --font-mono:
+    'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .text-black {
@@ -403,15 +409,37 @@ svg {
   font-family:
     'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: clamp(10px, 0.7vw, 12px);
-  /* Half see-through: still quiet, but readable (was 0.3) */
-  color: rgba(32, 32, 32, 0.5);
+  color: var(--muted); /* was 30% */
   pointer-events: none;
   animation: ps-in 0.45s ease both; /* fades in together with the image */
 }
 
 .expertise-frame-count {
-  margin-right: 1.5em;
-  opacity: 0.6; /* of the title's 50%: 30% */
+  margin-right: 1.5em; /* muted like the title: only two tones of text */
+}
+
+/* Work opened before its models have loaded (LoadHint in Loading.js):
+   centred in the 3D view, quiet, in the style of the frame titles */
+.load-hint {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  margin: 0;
+  font-family:
+    'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
+  pointer-events: none;
+  animation: load-pulse 1.6s ease-in-out infinite;
+}
+@keyframes load-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
 }
 
 /* ---- Hints (Hints.js) ------------------------------------------------- */
@@ -454,7 +482,7 @@ svg {
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(32, 32, 32, 0.55);
+  color: var(--muted);
   cursor: inherit;
   transition: color 0.25s ease;
   animation: ps-in 0.45s 0.6s ease both;
@@ -536,11 +564,11 @@ svg {
 
 .ps-link {
   text-transform: uppercase;
-  opacity: 0.6;
+  color: var(--muted);
 }
 
 .ps-link:hover {
-  opacity: 1;
+  color: var(--ink);
 }
 
 .ps-nav {
@@ -767,7 +795,7 @@ svg {
   font-family:
     'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px;
-  opacity: 0.5;
+  color: var(--muted);
 }
 
 .ps-details dd {
@@ -783,13 +811,21 @@ svg {
   gap: 32px;
 }
 
+/* Section label (Tools, Experience, …): an outlined pill in mono capitals,
+   like a label on a drawing. Was a white filled pill in Inter, the only
+   element that sat on the page instead of in it. */
 .ps-chip {
   display: inline-block;
   padding: 3px 9px;
+  border: 1px solid currentColor;
   border-radius: 999px;
-  background: #fff;
-  font-size: 13px;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
   margin-bottom: 12px;
 }
 
@@ -958,7 +994,7 @@ main.is-about .canvas {
     'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 13px;
   line-height: 1.6;
-  opacity: 0.6;
+  color: var(--muted);
   white-space: nowrap;
 }
 
@@ -972,7 +1008,7 @@ main.is-about .canvas {
 .ab-org {
   font-size: clamp(14px, 1.1vw, 17px);
   line-height: 1.35;
-  opacity: 0.75;
+  color: var(--muted); /* was 75%: only two tones of text */
 }
 
 /* Award ranking after the title, styled like the organization */
@@ -1049,7 +1085,7 @@ main.is-about .canvas {
   font-family:
     'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
-  opacity: 0.6;
+  color: var(--muted);
   text-align: right;
 }
 
@@ -1218,10 +1254,12 @@ main.is-about .canvas {
   }
   /* Titles: the text column is the full width here, not half the screen,
      so the desktop sizes (based on 50vw) would come out tiny on a phone */
-  /* One size for every title, so "Visualization" (the longest word) fits */
+  /* One size for every title. About 16% below the size at which
+     "Visualization" (the longest word) fills the column (was 11vw and / 7.54),
+     so the title no longer competes with the work above it. */
   .project-slide .page-title,
   .about-page:not(.all-projects) .ab-title {
-    font-size: min(11vw, calc((100vw - 2 * var(--mobile-pad)) / 7.54));
+    font-size: min(9.2vw, calc((100vw - 2 * var(--mobile-pad)) / 9));
   }
 
   /* Bigger text on phones: the desktop sizes are tuned to half a screen */
@@ -1231,8 +1269,8 @@ main.is-about .canvas {
     max-width: none;
   }
   .project-slide .ps-chip {
-    font-size: clamp(15px, 3.4vw, 20px);
-    padding: 4px 12px;
+    font-size: clamp(11px, 2.8vw, 14px); /* mono capitals read larger */
+    padding: 3px 10px;
   }
   .project-slide .ps-lists ul {
     font-size: clamp(15px, 3.4vw, 20px);
@@ -1424,7 +1462,7 @@ main.is-about .canvas {
   }
   .ab-card .ps-chip {
     display: inline-block;
-    font-size: 16px;
+    font-size: 12px; /* mono capitals read larger */
     margin-bottom: 4px;
   }
   /* Entries as in a CV list: logo left; title, employer, then the dates;
