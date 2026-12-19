@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import SiteHeader from '../SiteHeader'
 import CarouselWheel from '../CarouselWheel'
 import CarouselNav from '../CarouselNav'
@@ -285,19 +285,52 @@ function Portrait() {
 // Phones: built like Work and Expertise. The top part (where they show the
 // model or image) holds one CV section as a card, chosen with the dot wheel;
 // below it the header, the title and the portrait.
+const SWIPE_MIN = 40 // px sideways for a swipe to change section
+
 function AboutStacked({ onLogoClick }) {
   const [index, setIndex] = useState(0)
   const section = SECTIONS[index]
+  const prev = () => setIndex((i) => Math.max(0, i - 1))
+  const next = () => setIndex((i) => Math.min(SECTIONS.length - 1, i + 1))
+
+  // A swipe sideways over the card changes section, as over the models on
+  // Work: finger to the left shows the next one. Up and down still scroll a
+  // long card. Not on the dot wheel, which scrolls sideways itself.
+  const touch = useRef(null)
+  const onTouchStart = (e) => {
+    const t = e.touches[0]
+    touch.current =
+      e.touches.length === 1 && !e.target.closest('.carousel-wheel')
+        ? { x: t.clientX, y: t.clientY }
+        : null
+  }
+  const onTouchEnd = (e) => {
+    const start = touch.current
+    touch.current = null
+    if (!start) return
+    const t = e.changedTouches[0]
+    const dx = t.clientX - start.x
+    const dy = t.clientY - start.y
+    if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy)) return
+    if (dx < 0) next()
+    else prev()
+  }
+
   return (
     <div className="overlay about-page about-stacked">
-      <div className="ab-stage">
+      <div
+        className="ab-stage"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={() => (touch.current = null)}
+      >
         {/* Counter at the top, as on Work and Expertise (its arrows are
             hidden on phones) */}
         <CarouselNav
           index={index}
           total={SECTIONS.length}
-          onPrev={() => setIndex((i) => Math.max(0, i - 1))}
-          onNext={() => setIndex((i) => Math.min(SECTIONS.length - 1, i + 1))}
+          onPrev={prev}
+          onNext={next}
           label="section"
         />
         {/* Re-mounts per section: starts at the top and fades in */}
