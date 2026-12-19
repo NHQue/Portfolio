@@ -88,6 +88,12 @@ const CAM_FOV = 30
 const LOOK_AT = [0, -0.83, 0]
 const CENTER_Y = LOOK_AT[1] // models are centred on the point the camera looks at
 const CLICK_TOLERANCE = 5 // px a pointer may move and still count as a click
+// Phones (mobile view, touch): a quick swipe sideways changes project; a
+// finger that rests on the model first and then moves turns it
+const HOLD_MS = 200 // ms the finger has to rest before moving turns the model
+const HOLD_SLOP = 10 // px the finger may move while resting
+const SWIPE_MIN = 40 // px sideways for a swipe to change project
+// Larger screens: the mouse wheel over the models changes project
 const WHEEL_THRESHOLD = 40 // accumulated wheel delta to change slide
 const WHEEL_COOLDOWN = 650 // ms between wheel-triggered slides
 // ---------------------------------------------------------------------------
@@ -348,18 +354,32 @@ export default function WorkScene({ onActiveChange, navRef }) {
   })
 
   // ---- Input: drag to turn, wheel and arrow keys to change slide -----------
+  // Mobile view with a finger: a gesture starts undecided ('pending'). Moving
+  // off at once makes it a swipe (changes project on release, sideways);
+  // resting HOLD_MS first makes it a turn, like dragging with the mouse.
   useEffect(() => {
     const el = gl.domElement
-    let wheelSum = 0
-    let lastWheel = 0
+    let holdTimer = 0
 
     const onDown = (e) => {
+      const finger =
+        e.pointerType === 'touch' && window.matchMedia(STACKED).matches
       Object.assign(input.current, {
         dragging: true,
         lastX: e.clientX,
         lastY: e.clientY,
+        startX: e.clientX,
+        startY: e.clientY,
         moved: 0,
+        mode: finger ? 'pending' : 'turn',
       })
+      clearTimeout(holdTimer)
+      if (finger) {
+        holdTimer = setTimeout(() => {
+          const u = input.current
+          if (u.dragging && u.mode === 'pending') u.mode = 'turn'
+        }, HOLD_MS)
+      }
       el.style.cursor = 'var(--cursor-dot-hover)' // black dot while dragging
     }
     const onMove = (e) => {
@@ -370,6 +390,16 @@ export default function WorkScene({ onActiveChange, navRef }) {
       u.lastX = e.clientX
       u.lastY = e.clientY
       u.moved += Math.abs(dx) + Math.abs(dy)
+      if (u.mode === 'pending') {
+        // Moved off before resting: a swipe, the model stays as it is
+        const away = Math.hypot(e.clientX - u.startX, e.clientY - u.startY)
+        if (away > HOLD_SLOP) {
+          u.mode = 'swipe'
+          clearTimeout(holdTimer)
+        }
+        return
+      }
+      if (u.mode !== 'turn') return
       u.yaw += dx * DRAG_YAW
       u.tilt = THREE.MathUtils.clamp(
         u.tilt + dy * DRAG_TILT,
@@ -377,11 +407,26 @@ export default function WorkScene({ onActiveChange, navRef }) {
         MAX_TILT,
       )
     }
-    const onUp = () => {
-      input.current.dragging = false
+    const onUp = (e) => {
+      const u = input.current
+      if (!u.dragging) return // pointerleave after pointerup
+      u.dragging = false
+      clearTimeout(holdTimer)
       el.style.cursor = '' // back to the orange dot
+      if (u.mode !== 'swipe' || e.type === 'pointercancel') return
+      // Mostly sideways: finger to the left shows the next project
+      const dx = e.clientX - u.startX
+      const dy = e.clientY - u.startY
+      if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy)) return
+      if (dx < 0) next()
+      else prev()
     }
+    // Larger screens: the wheel over the models changes project. In the
+    // mobile view it is left to the page, which changes section (App.js).
+    let wheelSum = 0
+    let lastWheel = 0
     const onWheel = (e) => {
+      if (window.matchMedia(STACKED).matches) return
       e.preventDefault()
       const now = performance.now()
       if (now - lastWheel < WHEEL_COOLDOWN) return
@@ -406,6 +451,7 @@ export default function WorkScene({ onActiveChange, navRef }) {
     el.addEventListener('wheel', onWheel, { passive: false })
     window.addEventListener('keydown', onKey)
     return () => {
+      clearTimeout(holdTimer)
       el.style.cursor = ''
       el.style.touchAction = ''
       el.removeEventListener('pointerdown', onDown)

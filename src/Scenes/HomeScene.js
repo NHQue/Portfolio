@@ -19,7 +19,7 @@ const AnimatedMaterial = a(MeshDistortMaterial)
 // The orange dot cursor, defined in styles.css
 const GOLD_CURSOR = 'var(--cursor-dot)'
 
-export default function Scene({ setBg, onEnter }) {
+export default function Scene({ setBg }) {
   // Where the pointer went down, to tell a click from an orbit drag
   const downAt = useRef(null)
   const sphere = useRef()
@@ -27,6 +27,7 @@ export default function Scene({ setBg, onEnter }) {
   const [mode, setMode] = useState(false)
   const [down, setDown] = useState(false)
   const [hovered, setHovered] = useState(false)
+  const [active, setActive] = useState(false) // orange after a click
 
   const { scene } = useGLTF('/GLTFs/RichardsLab.glb')
   const sculptureGroup = scene.getObjectByName('Model')
@@ -81,11 +82,11 @@ export default function Scene({ setBg, onEnter }) {
       coat: mode && !hovered ? 0.04 : 1,
       ambient: mode && !hovered ? 1.5 : 0.5,
       env: mode && !hovered ? 0.4 : 1,
-      color: hovered ? '#E8B059' : mode ? '#202020' : 'white',
+      color: hovered || active ? '#E8B059' : mode ? '#202020' : 'white',
       config: (n) =>
         n === 'wobble' && hovered && { mass: 2, tension: 1000, friction: 10 },
     },
-    [mode, hovered, down],
+    [mode, hovered, down, active],
   )
 
   return (
@@ -116,9 +117,11 @@ export default function Scene({ setBg, onEnter }) {
             setDown(false)
             const start = downAt.current
             downAt.current = null
-            if (!start || !onEnter) return
+            if (!start) return
+            // A click (not an orbit drag) colours it orange, another one
+            // takes the colour off again. It no longer opens Work.
             const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y)
-            if (moved < 5) onEnter()
+            if (moved < 5) setActive((a) => !a)
           }}
         />
         <Environment preset="warehouse" />

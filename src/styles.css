@@ -1067,6 +1067,8 @@ main.is-about .canvas {
        40 units in. On :root so the footer can use it too. */
     --home-s: min(100vw / 583, 60svh / 720);
     --mobile-pad: calc((100vw - 583 * var(--home-s)) / 2 + 40 * var(--home-s));
+    /* The footer's height; the panels above leave this much room for it */
+    --footer-h: clamp(96px, 16vw, 120px);
   }
   /* Footer: first menu word and last icon line up with the header and text */
   .site-footer {
@@ -1081,10 +1083,10 @@ main.is-about .canvas {
   /* Bigger on phones, scaling with the screen width so it still fits on
      narrow ones. !important beats the inline styles in Footer.js. */
   .site-footer {
-    height: clamp(68px, 10vw, 88px) !important;
+    height: var(--footer-h) !important;
   }
   .site-footer nav > div {
-    font-size: clamp(12px, 3.2vw, 20px) !important;
+    font-size: clamp(15px, 4.4vw, 24px) !important;
     letter-spacing: 0.08em !important;
     padding-left: clamp(6px, 2.6vw, 28px) !important;
     padding-right: clamp(6px, 2.6vw, 28px) !important;
@@ -1094,8 +1096,8 @@ main.is-about .canvas {
     padding-right: clamp(5px, 1.8vw, 18px) !important;
   }
   .site-footer a svg {
-    width: clamp(18px, 4.4vw, 28px) !important;
-    height: clamp(18px, 4.4vw, 28px) !important;
+    width: clamp(24px, 6.4vw, 36px) !important;
+    height: clamp(24px, 6.4vw, 36px) !important;
   }
   .project-slide {
     height: auto;
@@ -1166,7 +1168,7 @@ main.is-about .canvas {
     margin-bottom: 0;
   }
   .overlay.project-slide {
-    padding-bottom: calc(clamp(68px, 10vw, 88px) + 16px);
+    padding-bottom: calc(var(--footer-h) + 12px);
   }
   /* Work: the project details, small and compact, so the 3D view above can
      take most of the screen */
@@ -1259,10 +1261,17 @@ main.is-about .canvas {
     object-position: center;
   }
   /* Coding: larger. Its background blends into the page (darken), so it can
-     grow past its box without an edge showing; 1.3 still fits the screen
-     width, the box being the text column's width. */
+     grow past its box without an edge showing; the drawing takes up about
+     two thirds of the video's width, so 1.5 still fits the screen width. */
   .expertise-image.expertise-coding {
-    scale: 1.3;
+    scale: 1.5;
+  }
+  /* Parametric: larger too. The frames are see-through around the bridge,
+     which takes up only the middle 76% of their width, so 1.25 still keeps
+     the bridge inside the text column. The frame title follows the scaled
+     picture (pictureRect in ExpertiseScene.js measures it as drawn). */
+  .expertise-image.expertise-parametric {
+    scale: 1.25;
   }
   .expertise-frame-title {
     font-size: 11px;
@@ -1274,6 +1283,22 @@ main.is-about .canvas {
       22px
     ) !important; /* beats the inline desktop size */
     margin-bottom: 0.35em;
+  }
+
+  /* All Projects: the list fades out well above the (larger) footer, not
+     behind it; the room below lets the last project scroll up clear of it */
+  .about-page.all-projects {
+    padding-bottom: calc(var(--footer-h) + 200px);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - var(--footer-h) - 200px),
+      transparent calc(100% - var(--footer-h) - 60px)
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - var(--footer-h) - 200px),
+      transparent calc(100% - var(--footer-h) - 60px)
+    );
   }
 
   /* ---- About, built like Work and Expertise (AboutStacked in
@@ -1296,7 +1321,7 @@ main.is-about .canvas {
      to the wheel; scrolls if it is longer, fading out at the bottom */
   .ab-card {
     position: absolute;
-    top: calc(4svh + 28px);
+    top: calc(4svh + 72px); /* a clear gap below the counter */
     bottom: calc(4svh + 150px); /* clear gap above the dot wheel */
     left: var(--mobile-pad);
     right: var(--mobile-pad);
@@ -1376,7 +1401,7 @@ main.is-about .canvas {
     min-height: 0;
     display: flex;
     flex-direction: column;
-    padding: 20px var(--mobile-pad) calc(clamp(68px, 10vw, 88px) + 16px);
+    padding: 20px var(--mobile-pad) calc(var(--footer-h) + 12px);
   }
   .about-stacked .ab-panel .site-header {
     order: -1; /* the stacked-layout svg rule says order: 2 */
@@ -1426,6 +1451,6 @@ main.is-about .canvas {
     font-size: 16px !important;
   }
   .overlay.project-slide {
-    padding-bottom: calc(clamp(68px, 10vw, 88px) + 8px);
+    padding-bottom: calc(var(--footer-h) + 6px);
   }
 }

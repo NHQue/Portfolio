@@ -18,6 +18,32 @@ import Footer from './Footer'
 import CarouselNav from './CarouselNav'
 import CarouselWheel from './CarouselWheel'
 
+// In the mobile view, scrolling (a swipe, or the mouse wheel) changes section
+// in this order; on larger screens it does not. All Projects is a sub page of
+// Work and is left out.
+const SECTIONS = [null, 'Work', 'Expertise', 'About']
+const SECTION_THRESHOLD = 40 // accumulated wheel delta to change section
+const SECTION_COOLDOWN = 800 // ms after arriving before the wheel counts again
+const SWIPE_MIN = 60 // px a finger has to move up or down to change section
+// Mobile view (as in styles.css): only the lower half of the screen changes
+// section; the upper half (the 3D view) keeps its own dragging and scrolling
+const STACKED = '(max-aspect-ratio: 8/7)'
+const inUpperHalf = (y) =>
+  window.matchMedia(STACKED).matches && y < window.innerHeight / 2
+
+// Whether something under the pointer can still scroll itself that way (the
+// About page, a long card): then it scrolls and the section stays
+function canScroll(el, dir) {
+  for (; el && el !== document.body; el = el.parentElement) {
+    const { overflowY } = getComputedStyle(el)
+    if (overflowY !== 'auto' && overflowY !== 'scroll') continue
+    if (el.scrollHeight <= el.clientHeight + 1) continue
+    if (dir > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true
+    if (dir < 0 && el.scrollTop > 0) return true
+  }
+  return false
+}
+
 export default function App() {
   const [activeSection, setActiveSection] = React.useState(null)
   const [selectedProject, setSelectedProject] = React.useState(null)
@@ -83,6 +109,96 @@ export default function App() {
     return () => cancelAnimationFrame(frame)
   }, [activeSection, background])
 
+  // Scrolling down goes to the next section, up to the one before. Wheel
+  // events a part of the page uses itself (the Work carousel, the dot wheel)
+  // are marked with preventDefault and left alone here.
+  React.useEffect(() => {
+    const at = SECTIONS.indexOf(activeSection)
+    if (at === -1) return
+    let sum = 0
+    let last = 0
+    // A trackpad keeps sending wheel events after a flick: wait until they
+    // stop, so one flick changes one section
+    let armedAt = performance.now() + SECTION_COOLDOWN
+
+    const go = (dir) => {
+      const to = at + dir
+      if (to < 0 || to >= SECTIONS.length) return
+      setActiveSection(SECTIONS[to])
+    }
+
+    const onWheel = (e) => {
+      if (e.defaultPrevented || e.ctrlKey) return // ctrl + wheel: zoom
+      // Desktop and larger screens: scrolling never changes section, only
+      // the menu does. Mobile view: only in the lower half of the screen.
+      if (!window.matchMedia(STACKED).matches) return
+      if (inUpperHalf(e.clientY)) return
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY // lines → px
+      const dir = Math.sign(dy)
+      if (!dir || canScroll(e.target, dir)) {
+        sum = 0
+        return
+      }
+      const now = performance.now()
+      if (now < armedAt) {
+        armedAt = Math.max(armedAt, now + 200)
+        return
+      }
+      if (now - last > 300) sum = 0 // a new gesture
+      last = now
+      sum += dy
+      if (Math.abs(sum) < SECTION_THRESHOLD) return
+      sum = 0
+      go(dir)
+    }
+
+    // Phones: a swipe up or down that starts in the lower half of the
+    // screen. Whether a list there could still scroll is checked where the
+    // finger lands: by the end of the swipe it may have scrolled to its end.
+    let touch = null
+    const onTouchStart = (e) => {
+      const t = e.touches[0]
+      if (e.touches.length !== 1 || inUpperHalf(t.clientY)) {
+        touch = null
+        return
+      }
+      touch = {
+        x: t.clientX,
+        y: t.clientY,
+        down: canScroll(e.target, 1),
+        up: canScroll(e.target, -1),
+      }
+    }
+    const onTouchEnd = (e) => {
+      const start = touch
+      touch = null
+      if (!start || e.touches.length) return
+      const t = e.changedTouches[0]
+      const dx = t.clientX - start.x
+      const dy = start.y - t.clientY // > 0: finger moved up, page goes down
+      if (Math.abs(dy) < SWIPE_MIN || Math.abs(dy) < 1.5 * Math.abs(dx)) return
+      const dir = Math.sign(dy)
+      if ((dir > 0 && start.down) || (dir < 0 && start.up)) return
+      if (performance.now() < armedAt) return
+      go(dir)
+    }
+    const onTouchCancel = () => {
+      touch = null
+    }
+
+    window.addEventListener('wheel', onWheel, { passive: true })
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchend', onTouchEnd, { passive: true })
+    window.addEventListener('touchcancel', onTouchCancel, { passive: true })
+    return () => {
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchend', onTouchEnd)
+      window.removeEventListener('touchcancel', onTouchCancel)
+    }
+  }, [activeSection])
+
   // Determine which 3D scene to render
   const renderScene = () => {
     if (activeSection === 'Work' || activeSection === 'Projects') {
@@ -102,7 +218,7 @@ export default function App() {
     } else if (activeSection === 'About') {
       return null
     } else {
-      return <HomeScene setBg={set} onEnter={() => setActiveSection('Work')} />
+      return <HomeScene setBg={set} />
     }
   }
 
@@ -138,6 +254,8 @@ export default function App() {
           <ExpertiseImage
             selectedExpertise={expertise[expertiseIndex].id}
             onClick={nextExpertiseWrapping}
+            onPrev={prevExpertise}
+            onNext={nextExpertise}
           />
         )}
 

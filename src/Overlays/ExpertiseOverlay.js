@@ -6,6 +6,7 @@ export const expertise = [
     id: 'structural',
     title: 'Structural Analysis',
     tools: ['FE-Analysis', 'Connection Design', 'Steel | Concrete | Timber'],
+    toolsLabel: 'Topics', // the pill above the list; 'Tools' when not set
     details: 'Designing, estimating, and verifying structural systems.',
   },
   {
@@ -68,7 +69,7 @@ export default function ExpertiseOverlay({
 
         <div className="ps-lists">
           <div>
-            <span className="ps-chip">Tools</span>
+            <span className="ps-chip">{item.toolsLabel || 'Tools'}</span>
             <ul>
               {item.tools.map((t) => (
                 <li key={t}>→ {t}</li>

@@ -33,6 +33,57 @@ const SCREEN_VIDEOS = {
 
 const CLICK_TOLERANCE = 5 // px the pointer may move and still count as a click
 
+// Phones (mobile view, touch): a swipe sideways over the image or video
+// changes expertise, as a swipe over the models does on Work. Finger to the
+// left shows the next one, to the right the one before.
+const STACKED = '(max-aspect-ratio: 8/7)'
+const SWIPE_MIN = 40 // px sideways for a swipe to count
+// Larger screens: the mouse wheel over the image or video changes expertise,
+// as the wheel over the models does on Work. In the mobile view the wheel is
+// left to the page, which changes section (App.js).
+const WHEEL_THRESHOLD = 40 // accumulated wheel delta to change expertise
+const WHEEL_COOLDOWN = 650 // ms between wheel-triggered changes
+function useSwipe(onPrev, onNext) {
+  const start = useRef(null)
+  const wheel = useRef({ sum: 0, last: 0 })
+  return {
+    onWheel: (e) => {
+      if (window.matchMedia(STACKED).matches) return
+      const w = wheel.current
+      const now = performance.now()
+      if (now - w.last < WHEEL_COOLDOWN) return
+      w.sum += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+      if (Math.abs(w.sum) < WHEEL_THRESHOLD) return
+      const dir = Math.sign(w.sum)
+      w.sum = 0
+      w.last = now
+      if (dir > 0) onNext?.()
+      else onPrev?.()
+    },
+    onTouchStart: (e) => {
+      const t = e.touches[0]
+      start.current =
+        e.touches.length === 1 && window.matchMedia(STACKED).matches
+          ? { x: t.clientX, y: t.clientY }
+          : null
+    },
+    onTouchEnd: (e) => {
+      const s = start.current
+      start.current = null
+      if (!s) return
+      const t = e.changedTouches[0]
+      const dx = t.clientX - s.x
+      const dy = t.clientY - s.y
+      if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy)) return
+      if (dx < 0) onNext?.()
+      else onPrev?.()
+    },
+    onTouchCancel: () => {
+      start.current = null
+    },
+  }
+}
+
 // Tells a click from a drag (dragging turns the laptop).
 function useClick(onClick) {
   const downAt = useRef(null)
@@ -127,12 +178,10 @@ const FRAME_SEQUENCES = {
     // Where the title starts: share of the image width from its left edge.
     // 0.119 = the bridge's left end (the image has empty space around it).
     titleInset: 0.119,
+    // The GIF's steps 1–5 (floating in and lifting span 2, adding spans 1
+    // and 3, gap closure, load transfer span 1) and its last step (creep and
+    // shrinkage until t = ∞) are left out
     titles: [
-      'Floating in superstructure span 2 with formwork and precast elements',
-      'Lifting in superstructure span 2',
-      'Adding spans 1 and 3',
-      'Gap closure (placing the remaining precast elements)',
-      'Load transfer (precast elements span 1)',
       'Load transfer (precast elements span 3)',
       'Casting in-situ concrete, stage 1 - span 1',
       'Casting in-situ concrete, stage 2 - span 3',
@@ -144,7 +193,6 @@ const FRAME_SEQUENCES = {
       'Creep and shrinkage until opening to traffic, step 2',
       'UDL permanent share, creep and shrinkage, step 1',
       'UDL permanent share, creep and shrinkage, step 3',
-      'Creep and shrinkage until t = ∞',
     ],
   },
 }
@@ -176,7 +224,7 @@ function pictureRect(img) {
   }
 }
 
-function FrameSequence({ sequence, onClick }) {
+function FrameSequence({ id, sequence, onClick, swipe }) {
   const { folder, frameMs, titles, titleInset = 0 } = sequence
   const img = useRef()
   const [index, setIndex] = useState(0)
@@ -222,11 +270,13 @@ function FrameSequence({ sequence, onClick }) {
     <>
       <img
         ref={img}
-        className="expertise-image"
+        // expertise-<id>: lets styles.css size one sequence on its own
+        className={`expertise-image expertise-${id}`}
         src={frameUrl(folder, index)}
         alt=""
         draggable={false}
         onClick={onClick}
+        {...swipe}
         onLoad={() => setPos(pictureRect(img.current))}
       />
       {pos && (
@@ -247,14 +297,17 @@ function FrameSequence({ sequence, onClick }) {
   )
 }
 
-export function ExpertiseImage({ selectedExpertise, onClick }) {
+export function ExpertiseImage({ selectedExpertise, onClick, onPrev, onNext }) {
+  const swipe = useSwipe(onPrev, onNext)
   const sequence = FRAME_SEQUENCES[selectedExpertise]
   if (sequence) {
     return (
       <FrameSequence
         key={selectedExpertise} // starts at the first frame on every visit
+        id={selectedExpertise}
         sequence={sequence}
         onClick={onClick}
+        swipe={swipe}
       />
     )
   }
@@ -288,6 +341,7 @@ export function ExpertiseImage({ selectedExpertise, onClick }) {
           el.play?.().catch(() => {})
         }}
         onClick={onClick}
+        {...swipe}
       />
     )
   }
@@ -301,6 +355,7 @@ export function ExpertiseImage({ selectedExpertise, onClick }) {
       alt=""
       draggable={false}
       onClick={onClick}
+      {...swipe}
     />
   )
 }
