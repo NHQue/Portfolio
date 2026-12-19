@@ -442,6 +442,12 @@ export default function WorkScene({ onActiveChange, navRef }) {
       if (e.key === 'ArrowLeft') prev()
     }
 
+    // iPhone: a finger resting on the view (to turn the model) brought up the
+    // text magnifier. Cancelling the touch's default stops that; the pointer
+    // events above still arrive, and a tap is read from pointerup, not click.
+    const onTouchStart = (e) => e.preventDefault()
+    el.addEventListener('touchstart', onTouchStart, { passive: false })
+
     el.style.touchAction = 'none' // dragging turns the model on touch screens too
     el.addEventListener('pointerdown', onDown)
     el.addEventListener('pointermove', onMove)
@@ -460,6 +466,7 @@ export default function WorkScene({ onActiveChange, navRef }) {
       el.removeEventListener('pointercancel', onUp)
       el.removeEventListener('pointerleave', onUp)
       el.removeEventListener('wheel', onWheel)
+      el.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('keydown', onKey)
     }
   }, [gl, count]) // eslint-disable-line react-hooks/exhaustive-deps

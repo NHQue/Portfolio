@@ -1061,6 +1061,16 @@ main.is-about .canvas {
     width: auto;
     height: auto;
   }
+  /* A finger resting on the 3D view or an Expertise image (to turn a model)
+     must not start a text selection (with its magnifier) or the long-press
+     menu for images */
+  .canvas,
+  .canvas *,
+  .expertise-image {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
   :root {
     /* Side padding that lines the text up with Home's: Home's drawing
        (583 x 720) is scaled by --home-s and centred, and its text starts
