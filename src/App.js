@@ -17,6 +17,7 @@ import ExpertiseScene, { ExpertiseImage } from './Scenes/ExpertiseScene'
 import Footer from './Footer'
 import CarouselNav from './CarouselNav'
 import CarouselWheel from './CarouselWheel'
+import { SwipeHint, HomeHint } from './Hints'
 
 // In the mobile view, scrolling (a swipe, or the mouse wheel) changes section
 // in this order; on larger screens it does not. All Projects is a sub page of
@@ -44,12 +45,76 @@ function canScroll(el, dir) {
   return false
 }
 
+// ---- Address bar --------------------------------------------------------
+// What is shown is kept in the address, so it can be linked to and the
+// browser's back button works: #work/<project>, #expertise/<id>, #about,
+// #projects; Home has none.
+const HASH_SECTIONS = {
+  work: 'Work',
+  expertise: 'Expertise',
+  about: 'About',
+  projects: 'Projects',
+}
+function readHash() {
+  const [name, sub] = window.location.hash.replace(/^#\/?/, '').split('/')
+  return {
+    section: HASH_SECTIONS[name.toLowerCase()] ?? null,
+    sub: sub ? decodeURIComponent(sub) : null,
+  }
+}
+const expertiseFromHash = (sub) =>
+  Math.max(
+    0,
+    expertise.findIndex((x) => x.id === sub),
+  )
+
 export default function App() {
-  const [activeSection, setActiveSection] = React.useState(null)
+  const [activeSection, setActiveSection] = React.useState(
+    () => readHash().section,
+  )
   const [selectedProject, setSelectedProject] = React.useState(null)
-  const [expertiseIndex, setExpertiseIndex] = React.useState(0)
-  // { meta, index, total } of the project centred in the Work carousel
+  const [expertiseIndex, setExpertiseIndex] = React.useState(() => {
+    const { section, sub } = readHash()
+    return section === 'Expertise' ? expertiseFromHash(sub) : 0
+  })
+  // { meta, slug, index, total } of the project centred in the Work carousel
   const [activeSlide, setActiveSlide] = React.useState(null)
+  // The Work project to start at: from the address, then the last one shown,
+  // so coming back to Work continues where it was left
+  const workSlug = React.useRef(
+    readHash().section === 'Work' ? readHash().sub : null,
+  )
+  if (activeSlide) workSlug.current = activeSlide.slug
+
+  // Write what is shown into the address. Another section is a new entry
+  // in the browser's history (the back button goes back to it); another
+  // project or expertise in the same section only replaces the address.
+  React.useEffect(() => {
+    let hash = ''
+    if (activeSection === 'Work')
+      hash = '#work' + (activeSlide ? `/${activeSlide.slug}` : '')
+    else if (activeSection === 'Expertise')
+      hash = `#expertise/${expertise[expertiseIndex].id}`
+    else if (activeSection === 'About') hash = '#about'
+    else if (activeSection === 'Projects') hash = '#projects'
+    if (hash === window.location.hash) return
+    const url = hash || window.location.pathname + window.location.search
+    if (readHash().section === activeSection)
+      window.history.replaceState(null, '', url)
+    else window.history.pushState(null, '', url)
+  }, [activeSection, expertiseIndex, activeSlide])
+
+  // Back and forward buttons, or a link changing the address: show that
+  React.useEffect(() => {
+    const onPop = () => {
+      const { section, sub } = readHash()
+      if (section === 'Expertise' && sub) setExpertiseIndex(expertiseFromHash(sub))
+      if (section === 'Work' && sub) workSlug.current = sub
+      setActiveSection(section)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   const [{ background, fill }, set] = useSpring(
     { background: '#f0f0f0', fill: '#202020' },
@@ -206,6 +271,7 @@ export default function App() {
         <WorkScene
           onActiveChange={setActiveSlide}
           navRef={carouselNav}
+          initialSlug={workSlug.current}
         />
       )
     } else if (activeSection === 'Expertise') {
@@ -276,6 +342,7 @@ export default function App() {
               onSelect={(i) => carouselNav.current?.goTo(i)}
               label="Project"
             />
+            <SwipeHint text="← Flick → · Drag to turn" />
           </>
         )}
         {activeSection === 'Expertise' && (
@@ -293,11 +360,17 @@ export default function App() {
               onSelect={setExpertiseIndex}
               label="Expertise"
             />
+            <SwipeHint text="← Swipe →" />
           </>
         )}
       </div>
 
-      {!activeSection && <HomeOverlay />}
+      {!activeSection && (
+        <>
+          <HomeOverlay />
+          <HomeHint onGo={() => setActiveSection('Work')} />
+        </>
+      )}
 
       {activeSection === 'Work' && (
         <ProjectSlide

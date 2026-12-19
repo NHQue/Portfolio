@@ -17,7 +17,9 @@ const HEADER_LIFT = 0.04 // the header's lift into the 3D view (as in styles.css
 const TEXT_TOP = 176 // drawing units: top of the text block ("PORTFOLIO WEBSITE")
 const TEXT_BOTTOM = 552 // bottom of the text block ("An Engineer Imagines")
 const TEXT_START = 88 // where the text block starts on phones, just below the header
-const FOOTER_GAP = 16 // px left free above the footer
+// px left free above the footer: room for the "Swipe up for Work" hint
+// (HomeHint in Hints.js, .home-hint in styles.css); was 16 without it
+const FOOTER_GAP = 44
 
 const DESKTOP = { viewBox: '0 0 583 720', textTransform: undefined }
 

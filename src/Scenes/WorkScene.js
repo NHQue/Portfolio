@@ -14,6 +14,7 @@ import { useSpring, a } from '@react-spring/three'
 import Model, { modelBounds } from '../Models/Model'
 
 import { projects } from '../Projects'
+import slug from '../slug'
 
 // ---- Order of the models in the carousel ------------------------------------
 // Names of the models in Models.glb (the same as their ids in Projects.js),
@@ -271,7 +272,7 @@ function GroundShadow({ fit }) {
   )
 }
 
-export default function WorkScene({ onActiveChange, navRef }) {
+export default function WorkScene({ onActiveChange, navRef, initialSlug }) {
   const light = useRef()
   const cam = useRef()
   const { gl, size } = useThree()
@@ -284,7 +285,13 @@ export default function WorkScene({ onActiveChange, navRef }) {
   )
   const count = models.length
 
-  const [index, setIndex] = useState(0)
+  // Starts at the project named in the address (#work/<slug>), else the first
+  const [index, setIndex] = useState(() =>
+    Math.max(
+      0,
+      models.findIndex((m) => slug(m.name) === initialSlug),
+    ),
+  )
   // Refit when the canvas changes shape (window resize, phone rotation)
   const aspect = size.width / Math.max(size.height, 1)
   const span = fitSpan(aspect)
@@ -331,6 +338,7 @@ export default function WorkScene({ onActiveChange, navRef }) {
       child
         ? {
             meta: projects[child.name] || { name: child.name },
+            slug: slug(child.name), // for the address bar
             index,
             total: count,
           }

@@ -403,14 +403,80 @@ svg {
   font-family:
     'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: clamp(10px, 0.7vw, 12px);
-  color: rgba(32, 32, 32, 0.3); /* 70% see-through */
+  /* Half see-through: still quiet, but readable (was 0.3) */
+  color: rgba(32, 32, 32, 0.5);
   pointer-events: none;
   animation: ps-in 0.45s ease both; /* fades in together with the image */
 }
 
 .expertise-frame-count {
   margin-right: 1.5em;
-  opacity: 0.5; /* of the title's 30%: about 15% */
+  opacity: 0.6; /* of the title's 50%: 30% */
+}
+
+/* ---- Hints (Hints.js) ------------------------------------------------- */
+/* Phones: how to use the 3D view or image, shown once over it */
+.swipe-hint {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  font-family:
+    'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: #202020;
+  pointer-events: none; /* the finger reaches the model through it */
+  animation: hint-in 5s ease both;
+}
+@keyframes hint-in {
+  0% { opacity: 0; }
+  10%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* Home: the way on to Work, quiet, in the style of the frame titles */
+.home-hint {
+  position: fixed;
+  z-index: 10;
+  left: 64px; /* in line with the menu's first word */
+  bottom: 88px; /* above the footer */
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-family:
+    'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(32, 32, 32, 0.55);
+  cursor: inherit;
+  transition: color 0.25s ease;
+  animation: ps-in 0.45s 0.6s ease both;
+}
+.home-hint:hover {
+  color: #e8b059;
+}
+.home-hint-arrow {
+  display: inline-block;
+  margin-left: 0.4em;
+  animation: hint-nudge-x 1.8s ease-in-out infinite;
+}
+.home-hint-arrow.up {
+  animation-name: hint-nudge-y;
+}
+@keyframes hint-nudge-x {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 4px 0; }
+}
+@keyframes hint-nudge-y {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
 }
 
 /* Desktop: the image sits in a fixed area of the right half, between title
@@ -1284,7 +1350,13 @@ main.is-about .canvas {
     scale: 1.25;
   }
   .expertise-frame-title {
-    font-size: 11px;
+    font-size: 12px; /* was 11px */
+  }
+  /* Home's hint: left in line with the text, just above the footer (Home's
+     drawing leaves this room: FOOTER_GAP in HomeOverlay.js) */
+  .home-hint {
+    left: var(--mobile-pad);
+    bottom: calc(var(--footer-h) + 6px);
   }
   .project-slide .ps-project-name {
     font-size: clamp(
@@ -1400,7 +1472,7 @@ main.is-about .canvas {
     font-size: 16px;
   }
   .ab-card .ab-tasks {
-    font-size: 12px;
+    font-size: 13px; /* was 12px */
     margin-top: 4px;
   }
 
