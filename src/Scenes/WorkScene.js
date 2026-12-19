@@ -88,11 +88,9 @@ const CAM_FOV = 30
 const LOOK_AT = [0, -0.83, 0]
 const CENTER_Y = LOOK_AT[1] // models are centred on the point the camera looks at
 const CLICK_TOLERANCE = 5 // px a pointer may move and still count as a click
-// Phones (mobile view, touch): a quick flick sideways changes project; a
-// slower drag turns the model at once, no resting needed
-const HOLD_MS = 120 // ms after touching down in which a fast move is a swipe
-const HOLD_SLOP = 12 // px the finger moves before the gesture is decided
-const SWIPE_SPEED = 0.5 // px/ms: faster than this right away is a swipe
+// Phones (mobile view, touch): a finger turns the model at once; a short
+// flick sideways changes project (decided on release)
+const SWIPE_MS = 250 // ms: a gesture shorter than this can be a swipe
 const SWIPE_MIN = 40 // px sideways for a swipe to change project
 // Larger screens: the mouse wheel over the models changes project
 const WHEEL_THRESHOLD = 40 // accumulated wheel delta to change slide
@@ -355,50 +353,33 @@ export default function WorkScene({ onActiveChange, navRef }) {
   })
 
   // ---- Input: drag to turn, wheel and arrow keys to change slide -----------
-  // Mobile view with a finger: a gesture starts undecided ('pending') and is
-  // decided once the finger has moved HOLD_SLOP. Fast and within HOLD_MS of
-  // touching down: a swipe (changes project on release, sideways). Anything
-  // slower, or after a short rest: a turn, like dragging with the mouse.
+  // Mobile view with a finger: dragging turns the model at once, as with the
+  // mouse. Only on release is it decided whether it was a swipe: short
+  // (under SWIPE_MS), fast and sideways changes project instead.
   useEffect(() => {
     const el = gl.domElement
 
     const onDown = (e) => {
-      const finger =
-        e.pointerType === 'touch' && window.matchMedia(STACKED).matches
       Object.assign(input.current, {
         dragging: true,
+        finger: e.pointerType === 'touch' && window.matchMedia(STACKED).matches,
         lastX: e.clientX,
         lastY: e.clientY,
         startX: e.clientX,
         startY: e.clientY,
         downAt: performance.now(),
         moved: 0,
-        mode: finger ? 'pending' : 'turn',
       })
       el.style.cursor = 'var(--cursor-dot-hover)' // black dot while dragging
     }
     const onMove = (e) => {
       const u = input.current
       if (!u.dragging) return
-      let dx = e.clientX - u.lastX
-      let dy = e.clientY - u.lastY
+      const dx = e.clientX - u.lastX
+      const dy = e.clientY - u.lastY
       u.lastX = e.clientX
       u.lastY = e.clientY
       u.moved += Math.abs(dx) + Math.abs(dy)
-      if (u.mode === 'pending') {
-        const away = Math.hypot(e.clientX - u.startX, e.clientY - u.startY)
-        if (away <= HOLD_SLOP) return // too little to tell yet
-        // A flick right after touching down is a swipe (the model stays as
-        // it is); a slower drag, or one after a short rest, turns it
-        const elapsed = performance.now() - u.downAt
-        const fast = elapsed < HOLD_MS && away / Math.max(elapsed, 1) > SWIPE_SPEED
-        u.mode = fast ? 'swipe' : 'turn'
-        if (u.mode === 'swipe') return
-        // Turn from the start, so the bit moved while undecided is not lost
-        dx = e.clientX - u.startX
-        dy = e.clientY - u.startY
-      }
-      if (u.mode !== 'turn') return
       u.yaw += dx * DRAG_YAW
       u.tilt = THREE.MathUtils.clamp(
         u.tilt + dy * DRAG_TILT,
@@ -411,10 +392,14 @@ export default function WorkScene({ onActiveChange, navRef }) {
       if (!u.dragging) return // pointerleave after pointerup
       u.dragging = false
       el.style.cursor = '' // back to the orange dot
-      if (u.mode !== 'swipe' || e.type === 'pointercancel') return
-      // Mostly sideways: finger to the left shows the next project
+      if (!u.finger || e.type !== 'pointerup') return
+      // A short, fast flick, mostly sideways: a swipe. Finger to the left
+      // shows the next project. The bit it turned the model does not matter:
+      // the model eases back to its front view as it slides out.
       const dx = e.clientX - u.startX
       const dy = e.clientY - u.startY
+      const ms = performance.now() - u.downAt
+      if (ms > SWIPE_MS) return
       if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy)) return
       if (dx < 0) next()
       else prev()
