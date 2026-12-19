@@ -88,10 +88,11 @@ const CAM_FOV = 30
 const LOOK_AT = [0, -0.83, 0]
 const CENTER_Y = LOOK_AT[1] // models are centred on the point the camera looks at
 const CLICK_TOLERANCE = 5 // px a pointer may move and still count as a click
-// Phones (mobile view, touch): a quick swipe sideways changes project; a
-// finger that rests on the model first and then moves turns it
-const HOLD_MS = 200 // ms the finger has to rest before moving turns the model
-const HOLD_SLOP = 10 // px the finger may move while resting
+// Phones (mobile view, touch): a quick flick sideways changes project; a
+// slower drag turns the model at once, no resting needed
+const HOLD_MS = 120 // ms after touching down in which a fast move is a swipe
+const HOLD_SLOP = 12 // px the finger moves before the gesture is decided
+const SWIPE_SPEED = 0.5 // px/ms: faster than this right away is a swipe
 const SWIPE_MIN = 40 // px sideways for a swipe to change project
 // Larger screens: the mouse wheel over the models changes project
 const WHEEL_THRESHOLD = 40 // accumulated wheel delta to change slide
@@ -354,12 +355,12 @@ export default function WorkScene({ onActiveChange, navRef }) {
   })
 
   // ---- Input: drag to turn, wheel and arrow keys to change slide -----------
-  // Mobile view with a finger: a gesture starts undecided ('pending'). Moving
-  // off at once makes it a swipe (changes project on release, sideways);
-  // resting HOLD_MS first makes it a turn, like dragging with the mouse.
+  // Mobile view with a finger: a gesture starts undecided ('pending') and is
+  // decided once the finger has moved HOLD_SLOP. Fast and within HOLD_MS of
+  // touching down: a swipe (changes project on release, sideways). Anything
+  // slower, or after a short rest: a turn, like dragging with the mouse.
   useEffect(() => {
     const el = gl.domElement
-    let holdTimer = 0
 
     const onDown = (e) => {
       const finger =
@@ -370,34 +371,32 @@ export default function WorkScene({ onActiveChange, navRef }) {
         lastY: e.clientY,
         startX: e.clientX,
         startY: e.clientY,
+        downAt: performance.now(),
         moved: 0,
         mode: finger ? 'pending' : 'turn',
       })
-      clearTimeout(holdTimer)
-      if (finger) {
-        holdTimer = setTimeout(() => {
-          const u = input.current
-          if (u.dragging && u.mode === 'pending') u.mode = 'turn'
-        }, HOLD_MS)
-      }
       el.style.cursor = 'var(--cursor-dot-hover)' // black dot while dragging
     }
     const onMove = (e) => {
       const u = input.current
       if (!u.dragging) return
-      const dx = e.clientX - u.lastX
-      const dy = e.clientY - u.lastY
+      let dx = e.clientX - u.lastX
+      let dy = e.clientY - u.lastY
       u.lastX = e.clientX
       u.lastY = e.clientY
       u.moved += Math.abs(dx) + Math.abs(dy)
       if (u.mode === 'pending') {
-        // Moved off before resting: a swipe, the model stays as it is
         const away = Math.hypot(e.clientX - u.startX, e.clientY - u.startY)
-        if (away > HOLD_SLOP) {
-          u.mode = 'swipe'
-          clearTimeout(holdTimer)
-        }
-        return
+        if (away <= HOLD_SLOP) return // too little to tell yet
+        // A flick right after touching down is a swipe (the model stays as
+        // it is); a slower drag, or one after a short rest, turns it
+        const elapsed = performance.now() - u.downAt
+        const fast = elapsed < HOLD_MS && away / Math.max(elapsed, 1) > SWIPE_SPEED
+        u.mode = fast ? 'swipe' : 'turn'
+        if (u.mode === 'swipe') return
+        // Turn from the start, so the bit moved while undecided is not lost
+        dx = e.clientX - u.startX
+        dy = e.clientY - u.startY
       }
       if (u.mode !== 'turn') return
       u.yaw += dx * DRAG_YAW
@@ -411,7 +410,6 @@ export default function WorkScene({ onActiveChange, navRef }) {
       const u = input.current
       if (!u.dragging) return // pointerleave after pointerup
       u.dragging = false
-      clearTimeout(holdTimer)
       el.style.cursor = '' // back to the orange dot
       if (u.mode !== 'swipe' || e.type === 'pointercancel') return
       // Mostly sideways: finger to the left shows the next project
@@ -457,7 +455,6 @@ export default function WorkScene({ onActiveChange, navRef }) {
     el.addEventListener('wheel', onWheel, { passive: false })
     window.addEventListener('keydown', onKey)
     return () => {
-      clearTimeout(holdTimer)
       el.style.cursor = ''
       el.style.touchAction = ''
       el.removeEventListener('pointerdown', onDown)
