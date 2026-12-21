@@ -20,26 +20,39 @@ function markSeen(key) {
   }
 }
 
-const SWIPE_KEY = 'hint-swipe-seen'
+// "-2": the first version counted any touch as seen, before the hint could
+// even be read; with a new name it shows again on those phones
+const SWIPE_KEY = 'hint-swipe-seen-2'
 const SWIPE_SHOW_MS = 5000 // fades out by itself after this long
+const SWIPE_DONE = 0.08 // part of the screen width that counts as a swipe
 
 // Phones: a small hint over the 3D view or image of Work and Expertise, how
-// to use it. It goes at the first touch and, once touched, never comes back
-// (remembered in localStorage). Left alone it fades out after a few seconds
-// and shows again on the next visit.
+// to use it. It goes at the first sideways swipe there and then never comes
+// back (remembered in localStorage); other touches (the menu, changing
+// section) do not count. Left alone it fades out after a few seconds and
+// shows again the next time.
 export function SwipeHint({ text }) {
   const [show, setShow] = React.useState(() => isStacked() && !seen(SWIPE_KEY))
   React.useEffect(() => {
     if (!show) return
-    const onTouch = () => {
+    let startX = null
+    const onStart = (e) => {
+      startX = e.target.closest?.('.canvas') ? e.touches[0].clientX : null
+    }
+    const onMove = (e) => {
+      if (startX === null) return
+      const moved = Math.abs(e.touches[0].clientX - startX)
+      if (moved < SWIPE_DONE * window.innerWidth) return
       markSeen(SWIPE_KEY)
       setShow(false)
     }
     const timer = setTimeout(() => setShow(false), SWIPE_SHOW_MS)
-    window.addEventListener('touchstart', onTouch, { passive: true })
+    window.addEventListener('touchstart', onStart, { passive: true })
+    window.addEventListener('touchmove', onMove, { passive: true })
     return () => {
       clearTimeout(timer)
-      window.removeEventListener('touchstart', onTouch)
+      window.removeEventListener('touchstart', onStart)
+      window.removeEventListener('touchmove', onMove)
     }
   }, [show])
   if (!show) return null

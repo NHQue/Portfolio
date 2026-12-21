@@ -19,7 +19,7 @@ const TEXT_BOTTOM = 552 // bottom of the text block ("An Engineer Imagines")
 const TEXT_START = 88 // where the text block starts on phones, just below the header
 // px left free above the footer: room for the "Swipe up for Work" hint
 // (HomeHint in Hints.js, .home-hint in styles.css); was 16 without it
-const FOOTER_GAP = 44
+const FOOTER_GAP = 60
 
 const DESKTOP = { viewBox: '0 0 583 720', textTransform: undefined }
 
