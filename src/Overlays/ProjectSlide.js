@@ -74,7 +74,8 @@ export default function ProjectSlide({ slide, onShowAll, onLogoClick }) {
         <div className="ps-title-wrap">
           <h1 className="ps-title page-title">{PAGE_TITLE}</h1>
           <button className="ps-link ps-title-link" onClick={onShowAll}>
-            All projects ↗
+            <span className="hover-line">All projects</span>{' '}
+            <span className="ps-title-link-arrow">↗</span>
           </button>
         </div>
 

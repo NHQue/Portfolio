@@ -98,6 +98,7 @@ export default function Footer({ onNavigate, activeSection, fill }) {
         {['Work', 'Expertise', 'About'].map((item) => (
           <div
             key={item}
+            className={activeSection === item ? 'is-active' : undefined}
             onClick={() => handleMenuClick(item)}
             onPointerEnter={(e) => hoverWithMouse(e, item)}
             onPointerLeave={() => setHovered(null)}
@@ -152,7 +153,8 @@ export default function Footer({ onNavigate, activeSection, fill }) {
               color: hovered === label ? '#E8B059' : baseColor,
               opacity: hovered === label ? 1 : 0.45,
               padding: '0 14px',
-              transition: 'color 0.25s ease, opacity 0.25s ease',
+              transition:
+                'color 0.25s ease, opacity 0.25s ease, translate 0.25s ease',
             }}
           >
             <Icon />

@@ -24,7 +24,7 @@ export default function ProjectOverlay({
 
       <div className="ps-bar ap-bar">
         <button className="ps-link" onClick={onClose}>
-          ← Selected projects
+          ← <span className="hover-line">Selected projects</span>
         </button>
       </div>
 

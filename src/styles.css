@@ -1061,6 +1061,66 @@ main.is-about .canvas {
   line-height: 1.6;
 }
 
+/* ---- Hover: orange, with a line growing from the left ------------------
+   The menu, the links to and from All Projects, and its rows. Only with a
+   mouse (.has-mouse, set in App.js): on phones a tapped item would keep its
+   hover look. The menu's and
+   the icons' colours are set in Footer.js. */
+.hover-line {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 2px
+    no-repeat;
+  padding-bottom: 3px;
+  transition: background-size 0.25s ease;
+}
+.ps-link,
+.ap-row .ab-entry-title {
+  transition: color 0.25s ease;
+}
+.ps-title-link-arrow {
+  display: inline-block;
+  transition: translate 0.25s ease;
+}
+.ap-picto img {
+  transition: scale 0.25s ease;
+}
+.site-footer nav > div {
+  position: relative; /* for the line */
+}
+/* At the height of the current section's line, but only as wide as the word
+   (24px: the item's side padding), so two neighbours' lines do not join */
+.site-footer nav > div:not(.is-active)::after {
+  content: '';
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: -1px;
+  height: 2px;
+  background: #e8b059;
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.25s ease;
+}
+.has-mouse .project-slide .ps-link:hover,
+.has-mouse .all-projects .ps-link:hover,
+.has-mouse .ap-row:hover .ab-entry-title {
+  color: #e8b059;
+}
+.has-mouse .ps-link:hover .hover-line {
+  background-size: 100% 2px;
+}
+.has-mouse .ps-link:hover .ps-title-link-arrow {
+  translate: 3px -3px;
+}
+.has-mouse .ap-row:hover .ap-picto img {
+  scale: 1.08;
+}
+.has-mouse .site-footer nav > div:not(.is-active):hover::after {
+  scale: 1 1;
+}
+.has-mouse .site-footer a:hover {
+  translate: 0 -2px;
+}
+
 /* ---- All Projects: full page, built like About ------------------------ */
 
 .all-projects .ap-bar {

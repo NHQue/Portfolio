@@ -123,6 +123,23 @@ export default function App() {
     else window.history.pushState({ visited: true }, '', url)
   }, [activeSection, expertiseIndex, activeSlide])
 
+  // Hover styles (styles.css, .has-mouse) only while a real mouse is used. The
+  // browser's own answer (@media hover) is wrong on some touchscreen laptops,
+  // which report no mouse.
+  React.useEffect(() => {
+    const onPointer = (e) =>
+      document.documentElement.classList.toggle(
+        'has-mouse',
+        e.pointerType === 'mouse',
+      )
+    window.addEventListener('pointermove', onPointer, { passive: true })
+    window.addEventListener('pointerdown', onPointer, { passive: true })
+    return () => {
+      window.removeEventListener('pointermove', onPointer)
+      window.removeEventListener('pointerdown', onPointer)
+    }
+  }, [])
+
   // Back and forward buttons: show that section, from its first item. A link
   // changing the address (not a `visited` entry): show the item it names.
   React.useEffect(() => {
