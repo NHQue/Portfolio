@@ -23,7 +23,7 @@ function markSeen(key) {
 // "-2": the first version counted any touch as seen, before the hint could
 // even be read; with a new name it shows again on those phones
 const SWIPE_KEY = 'hint-swipe-seen-2'
-const SWIPE_SHOW_MS = 5000 // fades out by itself after this long
+const SWIPE_SHOW_MS = 3000 // fades out by itself; same as hint-in in styles.css
 const SWIPE_DONE = 0.08 // part of the screen width that counts as a swipe
 
 // Phones: a small hint over the 3D view or image of Work and Expertise, how

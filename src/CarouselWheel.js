@@ -1,7 +1,5 @@
 import React, { useEffect, useRef } from 'react'
 
-// Distance between the dots, in px. The same as --wheel-step in styles.css.
-const STEP = 56
 
 // A row of dots, one per Work project or Expertise item, swiped sideways like
 // a scroll wheel (on a computer: the mouse wheel over it). The dot in the
@@ -13,23 +11,28 @@ export default function CarouselWheel({ index, total, onSelect, label = 'item' }
   // Dot the wheel is turning itself to; its own scrolling is not a swipe
   const target = useRef(null)
 
+  // Distance between the dots, in px: --wheel-step in styles.css (smaller on
+  // phones), measured from a dot
+  const step = () => strip.current.querySelector('.wheel-dot').offsetWidth
+
   // The dot in the middle, from how far the row is scrolled. The row's side
-  // padding puts dot i in the middle at scrollLeft = i * STEP.
+  // padding puts dot i in the middle at scrollLeft = i * step().
   const centred = () =>
-    Math.max(0, Math.min(total - 1, Math.round(strip.current.scrollLeft / STEP)))
+    Math.max(0, Math.min(total - 1, Math.round(strip.current.scrollLeft / step())))
 
   // Follow changes from elsewhere (dragging the model, keys, a tapped dot):
   // turn the wheel to the active dot. Not while it already shows it, so a
-  // swipe in progress is not fought.
+  // swipe in progress is not fought (but if it is still turning to another
+  // dot, it has to turn back).
   const first = useRef(true)
   useEffect(() => {
     const el = strip.current
-    if (!el || centred() === index) {
+    if (!el || (centred() === index && target.current === null)) {
       first.current = false
       return
     }
     target.current = index
-    el.scrollTo({ left: index * STEP, behavior: first.current ? 'auto' : 'smooth' })
+    el.scrollTo({ left: index * step(), behavior: first.current ? 'auto' : 'smooth' })
     first.current = false
   }, [index, total]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -37,7 +40,7 @@ export default function CarouselWheel({ index, total, onSelect, label = 'item' }
   const onScroll = () => {
     if (target.current !== null) {
       // Turning itself: done once it arrives
-      if (Math.abs(strip.current.scrollLeft - target.current * STEP) < 2)
+      if (Math.abs(strip.current.scrollLeft - target.current * step()) < 2)
         target.current = null
       return
     }
@@ -48,8 +51,8 @@ export default function CarouselWheel({ index, total, onSelect, label = 'item' }
       // Some browsers stop a fling between two dots: snap to the nearer one
       const el = strip.current
       if (drag.current) return // still held by the mouse: snaps on release
-      if (el && Math.abs(el.scrollLeft - centred() * STEP) > 1)
-        el.scrollTo({ left: centred() * STEP, behavior: 'smooth' })
+      if (el && Math.abs(el.scrollLeft - centred() * step()) > 1)
+        el.scrollTo({ left: centred() * step(), behavior: 'smooth' })
     }, 150)
   }
   useEffect(() => () => clearTimeout(settle.current), [])
@@ -107,7 +110,7 @@ export default function CarouselWheel({ index, total, onSelect, label = 'item' }
     if (!dragged.current) return
     const el = strip.current
     el.style.scrollSnapType = ''
-    el.scrollTo({ left: centred() * STEP, behavior: 'smooth' })
+    el.scrollTo({ left: centred() * step(), behavior: 'smooth' })
   }
 
   if (!total) return null

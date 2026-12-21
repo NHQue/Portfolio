@@ -476,18 +476,20 @@ svg {
   white-space: nowrap;
   color: #202020;
   pointer-events: none; /* the finger reaches the model through it */
-  animation: hint-in 5s ease both;
+  animation: hint-in 3s ease both; /* same as SWIPE_SHOW_MS in Hints.js */
 }
 @keyframes hint-in {
   0% { opacity: 0; }
   10%, 80% { opacity: 1; }
   100% { opacity: 0; }
 }
-/* Phones: sized by the screen width, as .load-hint above */
+/* Phones: small, between the counter and the model so it does not cover it;
+   sized by the screen width, as .load-hint above */
 @media only screen and (max-aspect-ratio: 8/7) {
   .swipe-hint {
-    font-size: clamp(13px, 3.6vw, 36px);
-    padding: 0.6em 1.1em;
+    top: 11svh;
+    font-size: clamp(8px, 2.2vw, 22px);
+    padding: 0.3em 0.7em;
   }
 }
 /* Home: the way on to Work, quiet, in the style of the frame titles */
@@ -617,7 +619,7 @@ svg {
    view, scrolled or swiped sideways. Shows about 9 dots and fades out at
    both ends. The dot in the middle is the one shown. */
 .carousel-wheel {
-  --wheel-step: 56px; /* as STEP in CarouselWheel.js */
+  --wheel-step: 56px; /* CarouselWheel.js measures it from a dot */
   /* In vw, not %: the spacers below use this too, and a % there would mean
      their own box instead of the screen. About 5 dots wide (phones: 9,
      see the stacked layout below); 40vw: inside the 3D half. */
@@ -1340,17 +1342,16 @@ main.is-about .canvas {
     padding: 4px 12px; /* larger tap area */
   }
 
-  /* Dot wheel (styles above): the full width, and above the header, which
-     is lifted 4svh into the 3D view */
+  /* Dot wheel (styles above): small, half the size it had (step 56px, dot
+     10px, ring 30px). The row is much taller than its dots, so a finger can
+     still catch it; the dots stay centred 10svh above the 3D view's bottom. */
   .carousel-wheel {
-    --wheel-w: min(
-      calc(9 * var(--wheel-step)),
-      calc(100vw - 2 * var(--mobile-pad))
-    );
-    --wheel-h: 44px; /* a comfortable finger target */
-    --wheel-dot: 10px;
-    --wheel-ring: 30px;
-    bottom: calc(4svh + 16px);
+    --wheel-step: 28px;
+    --wheel-w: calc(9 * var(--wheel-step));
+    --wheel-h: 100px;
+    --wheel-dot: 6px;
+    --wheel-ring: 18px;
+    bottom: calc(10svh - var(--wheel-h) / 2);
   }
 
   /* Work and Expertise: the 3D view / image area has the same fixed height
@@ -1389,7 +1390,7 @@ main.is-about .canvas {
     width: calc(100% - 2 * var(--mobile-pad));
     /* Room below for the caption and the dot wheel, above the header that
        is lifted into the bottom of the 3D view (--mobile-header-lift) */
-    height: calc(100% - 4svh - 28px - 4svh - 92px);
+    height: calc(100% - 4svh - 28px - 10svh - 50px);
     translate: none;
     max-width: none;
     max-height: none;
@@ -1419,7 +1420,7 @@ main.is-about .canvas {
     bottom: calc(var(--footer-h) + 6px);
     padding: 0;
     line-height: 1.2;
-    font-size: clamp(12px, 3.1vw, 31px); /* by screen width, as .load-hint */
+    font-size: clamp(8px, 2.2vw, 22px); /* same as .swipe-hint */
     color: var(--ink);
   }
   .project-slide .ps-project-name {
