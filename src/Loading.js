@@ -1,14 +1,16 @@
 import React from 'react'
 import { useProgress } from '@react-three/drei'
 
-// While the Work models are still loading (Models.glb, about 9 MB; it starts
-// loading at once, behind Home), Work would show an empty view. This says
-// what is happening instead, in the style of the frame titles. Its own
-// component, so the progress updates re-render only this line.
+// While the models are still loading (Models.glb for Work is about 9 MB; it
+// starts loading at once, behind Home), Home and Work would show an empty view.
+// This says what is happening instead, in the style of the frame titles. App.js
+// shows it until the model is there, which is a little after the download ends.
+// Its own component, so the progress updates re-render only this line.
 export function LoadHint() {
   const active = useProgress((s) => s.active)
   const progress = useProgress((s) => s.progress)
-  if (!active) return null
+  const failed = useProgress((s) => s.errors.length > 0)
+  if (failed && !active) return null // nothing more is coming
   return (
     <p className="load-hint" role="status">
       Loading models · {Math.round(progress)} %

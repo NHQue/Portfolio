@@ -1,6 +1,7 @@
 import React from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
+// GERBERETTE: import { Leva } from 'leva'
 import { useSpring } from '@react-spring/core'
 import { a } from '@react-spring/web'
 
@@ -86,6 +87,8 @@ export default function App() {
   })
   // { meta, slug, index, total } of the project centred in the Work carousel
   const [activeSlide, setActiveSlide] = React.useState(null)
+  // Whether Home's model is on screen (until then LoadHint shows)
+  const [homeReady, setHomeReady] = React.useState(false)
   // The Work project to start at: from the address, then the last one shown,
   // so coming back to Work continues where it was left
   const workSlug = React.useRef(
@@ -291,7 +294,7 @@ export default function App() {
     } else if (activeSection === 'About') {
       return null
     } else {
-      return <HomeScene setBg={set} />
+      return <HomeScene setBg={set} onReadyChange={setHomeReady} />
     }
   }
 
@@ -311,6 +314,8 @@ export default function App() {
           : undefined
       }
     >
+      {/* GERBERETTE: settings panel ("Home view" in HomeScene); dev server only
+      <Leva hidden={!import.meta.env.DEV} /> */}
       <div className="canvas" style={{ position: 'relative' }}>
         <Canvas
           shadows // soft shadow maps; only lights with castShadow use them
@@ -332,8 +337,9 @@ export default function App() {
           />
         )}
 
-        {/* Work opened before its models have arrived */}
-        {activeSection === 'Work' && !activeSlide && <LoadHint />}
+        {/* Home or Work opened before its models have arrived */}
+        {((!activeSection && !homeReady) ||
+          (activeSection === 'Work' && !activeSlide)) && <LoadHint />}
 
         {/* Counter above the model / image, dot wheel below it. The arrows
             in CarouselNav are hidden (styles.css, .ps-nav-arrows). */}

@@ -418,7 +418,7 @@ svg {
   margin-right: 1.5em; /* muted like the title: only two tones of text */
 }
 
-/* Work opened before its models have loaded (LoadHint in Loading.js):
+/* Home or Work opened before its models have loaded (LoadHint in Loading.js):
    centred in the 3D view, quiet, in the style of the frame titles */
 .load-hint {
   position: absolute;
@@ -435,11 +435,26 @@ svg {
   white-space: nowrap;
   color: var(--muted);
   pointer-events: none;
-  animation: load-pulse 1.6s ease-in-out infinite;
+  /* load-wait: hidden for the first moment, so it does not flash up when the
+     models are already there */
+  animation:
+    load-pulse 1.6s ease-in-out infinite,
+    load-wait 0.3s step-end;
 }
 @keyframes load-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.45; }
+}
+@keyframes load-wait {
+  from { visibility: hidden; }
+}
+/* Phones: sized by the screen width. They lay the page out about 980px wide
+   and shrink it, which made 12px text less than 5px tall */
+@media only screen and (max-aspect-ratio: 8/7) {
+  .load-hint {
+    font-size: clamp(13px, 3.6vw, 36px);
+    color: var(--ink);
+  }
 }
 
 /* ---- Hints (Hints.js) ------------------------------------------------- */
