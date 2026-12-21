@@ -89,12 +89,20 @@ export default function App() {
   const [activeSlide, setActiveSlide] = React.useState(null)
   // Whether Home's model is on screen (until then LoadHint shows)
   const [homeReady, setHomeReady] = React.useState(false)
-  // The Work project to start at: from the address, then the last one shown,
-  // so coming back to Work continues where it was left
+  // The Work project to start at when a link names one (#work/<project>);
+  // otherwise, and whenever Work is opened again, the first
   const workSlug = React.useRef(
     readHash().section === 'Work' ? readHash().sub : null,
   )
-  if (activeSlide) workSlug.current = activeSlide.slug
+
+  // Every section starts from its first item when it is opened again: forget
+  // the place as soon as it is left. All Projects belongs to Work, so closing
+  // it goes back to the same project. (About forgets by itself.)
+  React.useEffect(() => {
+    if (activeSection !== 'Work' && activeSection !== 'Projects')
+      workSlug.current = null
+    if (activeSection !== 'Expertise') setExpertiseIndex(0)
+  }, [activeSection])
 
   // Write what is shown into the address. Another section is a new entry
   // in the browser's history (the back button goes back to it); another
@@ -107,19 +115,24 @@ export default function App() {
       hash = `#expertise/${expertise[expertiseIndex].id}`
     else if (activeSection === 'About') hash = '#about'
     else if (activeSection === 'Projects') hash = '#projects'
-    if (hash === window.location.hash) return
+    // `visited` marks entries made here, see onPop below
+    if (hash === window.location.hash && window.history.state?.visited) return
     const url = hash || window.location.pathname + window.location.search
     if (readHash().section === activeSection)
-      window.history.replaceState(null, '', url)
-    else window.history.pushState(null, '', url)
+      window.history.replaceState({ visited: true }, '', url)
+    else window.history.pushState({ visited: true }, '', url)
   }, [activeSection, expertiseIndex, activeSlide])
 
-  // Back and forward buttons, or a link changing the address: show that
+  // Back and forward buttons: show that section, from its first item. A link
+  // changing the address (not a `visited` entry): show the item it names.
   React.useEffect(() => {
-    const onPop = () => {
+    const onPop = (e) => {
       const { section, sub } = readHash()
-      if (section === 'Expertise' && sub) setExpertiseIndex(expertiseFromHash(sub))
-      if (section === 'Work' && sub) workSlug.current = sub
+      if (!e.state?.visited) {
+        if (section === 'Expertise' && sub)
+          setExpertiseIndex(expertiseFromHash(sub))
+        if (section === 'Work' && sub) workSlug.current = sub
+      }
       setActiveSection(section)
     }
     window.addEventListener('popstate', onPop)

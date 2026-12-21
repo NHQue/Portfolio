@@ -399,6 +399,16 @@ svg {
   mix-blend-mode: darken;
 }
 
+/* Data Visualization: some browsers draw a thin black line along the right and
+   bottom edge of this video (it is not in the file). The mask is as large as
+   the video (1666 x 1006) and leaves out its last 5 pixels there. A new video
+   of another size needs its numbers changed here. */
+.expertise-image.expertise-data_visualization {
+  --video-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1666' height='1006' viewBox='0 0 1666 1006'%3E%3Crect width='1661' height='1001'/%3E%3C/svg%3E");
+  -webkit-mask: var(--video-mask) center / contain no-repeat;
+  mask: var(--video-mask) center / contain no-repeat;
+}
+
 /* Title of the frame being shown (image sequences in ExpertiseScene.js),
    below the picture, starting where its content starts (titleInset) */
 .expertise-frame-title {
@@ -1403,12 +1413,18 @@ main.is-about .canvas {
   .expertise-image.expertise-coding {
     scale: 1.5;
   }
-  /* Parametric: larger too. The frames are see-through around the bridge,
+  /* Structural (the bridge): larger too. The frames are see-through around the bridge,
      which takes up only the middle 76% of their width, so 1.25 still keeps
      the bridge inside the text column. The frame title follows the scaled
      picture (pictureRect in ExpertiseScene.js measures it as drawn). */
-  .expertise-image.expertise-parametric {
+  .expertise-image.expertise-structural {
     scale: 1.25;
+  }
+  /* Parametric (the hall): larger too, and a little lower, so it sits in the
+     middle between the counter and the dot wheel */
+  .expertise-image.expertise-parametric {
+    scale: 1.22;
+    translate: 0 3svh;
   }
   .expertise-frame-title {
     font-size: 12px; /* was 11px */
@@ -1579,6 +1595,12 @@ main.is-about .canvas {
     margin-top: 3svh;
     object-fit: contain;
     object-position: left top;
+    /* iPhone Safari sometimes showed a thin light line across the photo: a
+       gap between two pieces it draws the page in. So here the photo is one
+       piece of its own (transform), not blended with the page. The blending
+       had no visible effect here, so the photo looks the same. */
+    mix-blend-mode: normal;
+    transform: translateZ(0);
   }
 }
 

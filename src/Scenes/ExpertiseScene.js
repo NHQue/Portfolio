@@ -11,7 +11,7 @@ import {
 } from '@react-three/drei'
 
 const SCREEN_IMAGES = {
-  structural: '/pictures/structural.gif',
+  structural: '/pictures/parametric/01.webp', // the bridge
   parametric: '/pictures/parametric.gif',
   data_visualization: '/pictures/data_visualization.gif',
   coding: '/pictures/coding.gif',
@@ -26,7 +26,7 @@ const DEFAULT_IMAGE = SCREEN_IMAGES.structural
 // .expertise-video-blend). A grey fill never matched the page exactly: the
 // browser shifts video colours slightly, which showed as a thin frame.
 const SCREEN_VIDEOS = {
-  structural: { src: '/pictures/structural.mp4', blend: true },
+  parametric: { src: '/pictures/parametric.mp4', blend: true },
   data_visualization: { src: '/pictures/data_visualization.mp4' }, // solid
   coding: { src: '/pictures/coding.mp4', blend: true },
 }
@@ -169,10 +169,10 @@ function Laptop({ screenUrl, onClick }) {
 // Image sequences: single frames played by the page, each with its title,
 // instead of a GIF (a page cannot tell which frame a GIF shows, so titles
 // could not follow it). Frames are public/pictures/<folder>/01.webp, 02.webp, …
-// one per title, made from the GIF of the same name.
-// (Structural shows public/pictures/structural.gif without titles.)
+// one per title.
+// (The bridge is shown under Structural; its folder is still called parametric.)
 const FRAME_SEQUENCES = {
-  parametric: {
+  structural: {
     folder: '/pictures/parametric',
     frameMs: 1000, // how long each frame shows, as in the GIF
     // Where the title starts: share of the image width from its left edge.
