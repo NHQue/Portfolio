@@ -51,6 +51,11 @@ const SOCIAL_LINKS = [
 
 export default function Footer({ onNavigate, activeSection, fill }) {
   const [hovered, setHovered] = React.useState(null)
+  // Only a real mouse: on phones a tap counts as entering but never as leaving,
+  // so the tapped item kept the hover colour after moving on to another section
+  const hoverWithMouse = (e, name) => {
+    if (e.pointerType === 'mouse') setHovered(name)
+  }
 
   const handleMenuClick = (item) => {
     if (activeSection === item) {
@@ -94,8 +99,8 @@ export default function Footer({ onNavigate, activeSection, fill }) {
           <div
             key={item}
             onClick={() => handleMenuClick(item)}
-            onMouseEnter={() => setHovered(item)}
-            onMouseLeave={() => setHovered(null)}
+            onPointerEnter={(e) => hoverWithMouse(e, item)}
+            onPointerLeave={() => setHovered(null)}
             style={{
               cursor: 'pointer',
               fontFamily: 'Inter, sans-serif',
@@ -140,8 +145,8 @@ export default function Footer({ onNavigate, activeSection, fill }) {
             rel="noreferrer"
             aria-label={label}
             title={label}
-            onMouseEnter={() => setHovered(label)}
-            onMouseLeave={() => setHovered(null)}
+            onPointerEnter={(e) => hoverWithMouse(e, label)}
+            onPointerLeave={() => setHovered(null)}
             style={{
               display: 'flex',
               color: hovered === label ? '#E8B059' : baseColor,
