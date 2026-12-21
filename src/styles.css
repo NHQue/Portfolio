@@ -483,12 +483,12 @@ svg {
   10%, 80% { opacity: 1; }
   100% { opacity: 0; }
 }
-/* Phones: small, between the counter and the model so it does not cover it;
-   sized by the screen width, as .load-hint above */
+/* Phones: small, just below the counter (4svh from the top), clear of the
+   model or image; sized by the screen width, as .load-hint above */
 @media only screen and (max-aspect-ratio: 8/7) {
   .swipe-hint {
-    top: 11svh;
-    font-size: clamp(8px, 2.2vw, 22px);
+    top: 6.4svh;
+    font-size: clamp(7px, 2vw, 20px);
     padding: 0.3em 0.7em;
   }
 }

@@ -69,7 +69,9 @@ const FILL_PORTRAIT = 1.0 // the same on tall (phone) screens
 // width on screen). 1.1 let the longest models touch the screen edges.
 const STACKED = '(max-aspect-ratio: 8/7)'
 const FILL_STACKED_WIDTH = 1.0 // share of the screen width, for the footprint diagonal
-const FILL_STACKED_HEIGHT = 0.68 // share of the 3D view's height (room for the arrows)
+// Share of the 3D view's height; only the tallest models reach it. Was 0.68,
+// which let them stand on the dot wheel (.carousel-wheel in styles.css)
+const FILL_STACKED_HEIGHT = 0.58
 const SIDE_SCALE = 0.55 // neighbours shrink while they slide out
 // Ground shadow, in two layers: a tight dark one where the model touches the
 // ground, and a wide soft one for the whole model. Sizes are multiples of the

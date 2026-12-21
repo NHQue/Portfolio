@@ -4,33 +4,31 @@ import React from 'react'
 const STACKED = '(max-aspect-ratio: 8/7)'
 const isStacked = () => window.matchMedia(STACKED).matches
 
-// localStorage can be switched off (private mode in some browsers)
+// Remembered for this visit only: sessionStorage is emptied when the tab is
+// closed. It can be switched off (private mode in some browsers).
 function seen(key) {
   try {
-    return window.localStorage.getItem(key) === '1'
+    return window.sessionStorage.getItem(key) === '1'
   } catch {
     return false
   }
 }
 function markSeen(key) {
   try {
-    window.localStorage.setItem(key, '1')
+    window.sessionStorage.setItem(key, '1')
   } catch {
     // nothing to remember then; the hint shows again next time
   }
 }
 
-// "-2": the first version counted any touch as seen, before the hint could
-// even be read; with a new name it shows again on those phones
-const SWIPE_KEY = 'hint-swipe-seen-2'
+const SWIPE_KEY = 'hint-swipe-seen'
 const SWIPE_SHOW_MS = 3000 // fades out by itself; same as hint-in in styles.css
 const SWIPE_DONE = 0.08 // part of the screen width that counts as a swipe
 
 // Phones: a small hint over the 3D view or image of Work and Expertise, how
-// to use it. It goes at the first sideways swipe there and then never comes
-// back (remembered in localStorage); other touches (the menu, changing
-// section) do not count. Left alone it fades out after a few seconds and
-// shows again the next time.
+// to use it. It goes at the first sideways swipe there and stays away for the
+// rest of the visit; other touches (the menu, changing section) do not count.
+// Left alone it fades out after a few seconds and shows again the next time.
 export function SwipeHint({ text }) {
   const [show, setShow] = React.useState(() => isStacked() && !seen(SWIPE_KEY))
   React.useEffect(() => {

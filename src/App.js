@@ -358,7 +358,7 @@ export default function App() {
               onSelect={(i) => carouselNav.current?.goTo(i)}
               label="Project"
             />
-            <SwipeHint text="← Flick → · Drag to turn" />
+            <SwipeHint text="← Swipe →" />
           </>
         )}
         {activeSection === 'Expertise' && (
