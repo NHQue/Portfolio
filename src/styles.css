@@ -784,7 +784,8 @@ svg {
 }
 
 /* .project-slide in front: beats `.project-slide button { font: inherit }` */
-.project-slide .ps-title-link {
+.project-slide .ps-title-link,
+.all-projects .ps-title-link {
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -1111,6 +1112,9 @@ main.is-about .canvas {
 .has-mouse .ps-link:hover .ps-title-link-arrow {
   translate: 3px -3px;
 }
+.has-mouse .ps-link:hover .ps-title-link-arrow.is-back {
+  translate: -3px 0;
+}
 .has-mouse .ap-row:hover .ap-picto img {
   scale: 1.08;
 }
@@ -1123,8 +1127,12 @@ main.is-about .canvas {
 
 /* ---- All Projects: full page, built like About ------------------------ */
 
-.all-projects .ap-bar {
-  margin: 24px 0 16px;
+/* Title and the link back: the list follows closer than Work's text does */
+.all-projects .ap-title-wrap {
+  margin: 24px 0 28px;
+}
+.all-projects .ap-title-wrap .ab-title {
+  align-self: stretch;
 }
 
 .all-projects button {

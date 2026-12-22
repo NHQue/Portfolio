@@ -22,13 +22,15 @@ export default function ProjectOverlay({
     <div className="overlay about-page all-projects">
       <SiteHeader onLogoClick={onLogoClick} />
 
-      <div className="ps-bar ap-bar">
-        <button className="ps-link" onClick={onClose}>
-          ← <span className="hover-line">Selected projects</span>
+      {/* Title with the way back under its right end, as "All projects" sits
+          under the title on Work */}
+      <div className="ps-title-wrap ap-title-wrap">
+        <h1 className="ab-title">All Projects</h1>
+        <button className="ps-link ps-title-link" onClick={onClose}>
+          <span className="ps-title-link-arrow is-back">←</span>{' '}
+          <span className="hover-line">Selected projects</span>
         </button>
       </div>
-
-      <h1 className="ab-title">All Projects</h1>
 
       <ul className="ap-list">
         {projectsList.map((p) => {
